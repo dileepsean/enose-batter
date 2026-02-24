@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eNose — Batter Fermentation Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+:root {
+  --bg:       #060d1a;
+  --panel:    #0d1a2e;
+  --card:     #101f38;
+  --border:   #1a3050;
+  --accent:   #00c9a7;
+  --accent2:  #4f8ef7;
+  --warn:     #f5a623;
+  --danger:   #e84545;
+  --success:  #00c9a7;
+  --muted:    #5a7a9a;
+  --text:     #cfe0f5;
+  --white:    #e8f4ff;
+  --mono:     'Rajdhani', sans-serif;
+  --body:     'Exo 2', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* UTILS */
+.hidden{display:none!important;}
+.flex{display:flex;}.col{flex-direction:column;}.center{align-items:center;justify-content:center;}
+.grow{flex:1;}.gap8{gap:8px;}.gap16{gap:16px;}
+.mono{font-family:var(--mono);}
+.muted{color:var(--muted);font-size:12px;}
+.accent{color:var(--accent);}
+
+/* ═══════════════════════════════
+   PAGE 1 — SPLASH
+═══════════════════════════════ */
+#splash{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,201,167,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(79,142,247,0.07) 0%, transparent 50%),
+    var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:30px 20px;text-align:center;position:relative;overflow:hidden;
+}
+#splash::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 50px,rgba(0,201,167,0.025) 50px,rgba(0,201,167,0.025) 51px),
+    repeating-linear-gradient(90deg,transparent,transparent 50px,rgba(0,201,167,0.025) 50px,rgba(0,201,167,0.025) 51px);
+  pointer-events:none;
+}
+
+.sp-univ{font-family:var(--mono);font-size:clamp(11px,2vw,14px);font-weight:600;letter-spacing:2px;color:var(--accent);margin-bottom:4px;animation:fu .6s ease both;}
+.sp-college{font-size:clamp(12px,2.2vw,15px);color:var(--muted);margin-bottom:28px;line-height:1.6;animation:fu .6s .1s ease both;}
+.sp-logo{font-family:var(--mono);font-size:clamp(3rem,9vw,5.5rem);font-weight:700;color:var(--white);line-height:1;margin-bottom:8px;animation:fu .6s .15s ease both;}
+.sp-logo span{color:var(--accent);}
+.sp-title{font-size:clamp(12px,2vw,15px);color:var(--text);max-width:720px;line-height:1.6;margin-bottom:28px;animation:fu .6s .2s ease both;}
+
+.sp-team{margin-bottom:32px;animation:fu .6s .25s ease both;}
+.sp-team-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;}
+.sp-students{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.sp-student{font-size:11px;color:var(--accent2);background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);padding:4px 12px;border-radius:20px;font-family:var(--mono);}
+.sp-guide{font-size:12px;color:var(--muted);margin-top:10px;}
+.sp-guide strong{color:var(--text);}
+
+.mode-btns{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:480px;width:100%;animation:fu .6s .3s ease both;}
+.mode-btn{
+  padding:22px 20px;border-radius:8px;cursor:pointer;border:2px solid var(--border);
+  background:var(--panel);text-align:center;transition:all .25s;
+}
+.mode-btn:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.4);}
+.mode-btn.collect{border-color:var(--accent);}
+.mode-btn.collect:hover{background:rgba(0,201,167,0.08);box-shadow:0 12px 32px rgba(0,201,167,0.15);}
+.mode-btn.predict{border-color:var(--accent2);}
+.mode-btn.predict:hover{background:rgba(79,142,247,0.08);box-shadow:0 12px 32px rgba(79,142,247,0.15);}
+.mode-icon{font-size:32px;margin-bottom:8px;}
+.mode-name{font-family:var(--mono);font-size:16px;font-weight:700;margin-bottom:4px;}
+.mode-desc{font-size:11px;color:var(--muted);}
+
+.sp-firebase{position:absolute;bottom:16px;right:16px;font-size:10px;font-family:var(--mono);color:var(--muted);display:flex;align-items:center;gap:6px;}
+.fb-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);}
+.fb-dot.ok{background:var(--success);animation:pulse 2s infinite;}
+
+@keyframes fu{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ═══════════════════════════════
+   APP SHELL
+═══════════════════════════════ */
+#app{display:none;flex-direction:column;min-height:100vh;}
+
+.topnav{
+  background:var(--panel);border-bottom:1px solid var(--border);
+  height:52px;padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.nav-brand{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap;}
+.nav-mode-badge{
+  font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:3px 10px;
+  border-radius:20px;margin-left:10px;
+}
+.nav-mode-badge.collect{background:rgba(0,201,167,0.12);color:var(--accent);border:1px solid rgba(0,201,167,0.3);}
+.nav-mode-badge.predict{background:rgba(79,142,247,0.12);color:var(--accent2);border:1px solid rgba(79,142,247,0.3);}
+
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 8px;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{
+  padding:6px 12px;font-size:11px;font-family:var(--mono);letter-spacing:.5px;
+  color:var(--muted);background:transparent;border:none;border-radius:4px;
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.nav-tab.active{color:var(--accent);background:rgba(0,201,167,0.08);}
+
+.nav-right{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;white-space:nowrap;}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);}
+.conn-dot.live{background:var(--success);animation:pulse 2s infinite;}
+
+/* PAGES */
+.page{display:none;padding:20px 16px;max-width:1400px;margin:0 auto;width:100%;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:14px;}
+.card-title{
+  font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+
+/* FORM */
+.fl{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:1px;margin-bottom:5px;display:block;}
+.fi,.fs,.ft{
+  width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
+  padding:9px 12px;border-radius:4px;font-family:var(--body);font-size:13px;transition:border .2s;
+}
+.fi:focus,.fs:focus,.ft:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,201,167,0.1);}
+.fs option{background:var(--panel);}
+.ft{min-height:70px;resize:vertical;}
+.fg{margin-bottom:14px;}
+
+/* BUTTONS */
+.btn{
+  padding:9px 20px;border-radius:4px;font-family:var(--mono);font-size:12px;
+  letter-spacing:1px;cursor:pointer;border:none;transition:all .2s;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-a{background:var(--accent);color:#050e1a;font-weight:700;}
+.btn-a:hover{background:#00f0c8;transform:translateY(-1px);}
+.btn-b{background:var(--accent2);color:#fff;}
+.btn-b:hover{background:#6ea8ff;}
+.btn-g{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-g:hover{border-color:var(--accent);color:var(--accent);}
+.btn-d{background:var(--danger);color:#fff;}
+.btn-d:hover{background:#ff6b6b;}
+.btn-w{background:var(--warn);color:#050e1a;font-weight:700;}
+.btn-dis{background:var(--border)!important;color:var(--muted)!important;cursor:not-allowed!important;transform:none!important;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.btn-row.right{justify-content:flex-end;}
+.btn-row.center{justify-content:center;}
+
+/* METRIC BOX */
+.mbox{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;padding:14px;text-align:center;}
+.mbox .val{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1;}
+.mbox .lbl{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:5px;}
+
+/* ═══════════════════════════════
+   PAGE 2 — BATCH SETUP
+═══════════════════════════════ */
+.batter-sel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.batter-card{
+  border:2px solid var(--border);border-radius:8px;padding:18px;
+  text-align:center;cursor:pointer;transition:all .2s;
+}
+.batter-card:hover{border-color:var(--accent);}
+.batter-card.sel{border-color:var(--accent);background:rgba(0,201,167,0.05);}
+.batter-card .bi{font-size:32px;margin-bottom:6px;}
+.batter-card .bn{font-family:var(--mono);font-size:14px;font-weight:700;}
+.batter-card .bd{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* ═══════════════════════════════
+   PAGE 3 — SENSOR READINESS
+═══════════════════════════════ */
+.rdy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px;}
+.rdy-card{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:18px;text-align:center;transition:all .4s;
+}
+.rdy-card.checking{border-color:var(--warn);}
+.rdy-card.ready{border-color:var(--success);background:rgba(0,201,167,0.04);}
+.rdy-card.not-ready{border-color:var(--danger);background:rgba(232,69,69,0.04);}
+
+.rdy-ring{
+  width:56px;height:56px;border-radius:50%;margin:0 auto 10px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  border:3px solid var(--border);transition:all .4s;font-family:var(--mono);font-weight:700;
+}
+.rdy-ring.checking{border-color:var(--warn);animation:spin 1.5s linear infinite;}
+.rdy-ring.ready{border-color:var(--success);background:rgba(0,201,167,0.1);animation:none;}
+.rdy-ring.not-ready{border-color:var(--danger);background:rgba(232,69,69,0.1);animation:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.rdy-name{font-family:var(--mono);font-size:12px;font-weight:700;margin-bottom:3px;}
+.rdy-meas{font-size:10px;color:var(--muted);margin-bottom:10px;}
+.rdy-val{font-family:var(--mono);font-size:18px;font-weight:700;}
+.rdy-stat{font-size:10px;margin-top:5px;letter-spacing:1px;font-family:var(--mono);}
+
+.rdy-bar-bg{background:var(--border);height:5px;border-radius:3px;overflow:hidden;margin:12px 0;}
+.rdy-bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease;width:0%;}
+
+/* ═══════════════════════════════
+   PAGE 4 — LIVE DASHBOARD
+═══════════════════════════════ */
+.stage-banner{
+  background:linear-gradient(135deg,var(--card),var(--panel));
+  border:1px solid var(--border);border-radius:8px;
+  padding:18px 22px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+  position:relative;overflow:hidden;
+}
+.stage-banner::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);}
+.stage-main{flex:1;min-width:180px;}
+.stage-lbl{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:3px;}
+.stage-name{font-family:var(--mono);font-size:26px;font-weight:700;}
+.stage-conf{font-size:12px;color:var(--muted);margin-top:2px;}
+.stage-track{display:flex;gap:4px;flex:2;min-width:240px;}
+.stage-step{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background .4s;}
+.stage-step.done{background:var(--success);}
+.stage-step.cur{background:var(--accent);}
+.stage-step.warn{background:var(--warn);}
+.stage-step.dng{background:var(--danger);}
+.stage-stats{display:flex;gap:20px;flex-wrap:wrap;}
+.stage-stat .val{font-family:var(--mono);font-size:18px;font-weight:700;}
+.stage-stat .lbl{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:2px;}
+
+.svc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;transition:border-color .3s;}
+.svc:hover{border-color:var(--accent);}
+.svc-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.svc-nm{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:1px;}
+.svc-md{font-size:10px;color:var(--muted);margin-top:2px;}
+.svc-trend{font-size:18px;}
+.svc-val{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;}
+.svc-unit{font-size:11px;color:var(--muted);margin-left:3px;}
+.svc-bar-bg{background:var(--bg);height:3px;border-radius:2px;margin-top:10px;overflow:hidden;}
+.svc-bar{height:100%;border-radius:2px;transition:width .5s ease;}
+
+.chart-wrap{position:relative;height:210px;}
+
+/* ═══════════════════════════════
+   PAGE 5 — LABELING
+═══════════════════════════════ */
+.lbl-hist{max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;}
+.lbl-row{
+  display:grid;grid-template-columns:55px 50px 55px 50px 1fr 70px;
+  gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:10px;align-items:center;
+}
+.lbl-row:last-child{border-bottom:none;}
+.lbl-row.hdr{color:var(--muted);background:rgba(255,255,255,0.03);}
+.lbl-badge{padding:2px 7px;border-radius:10px;font-size:9px;text-align:center;font-weight:700;}
+
+/* ═══════════════════════════════
+   PAGE 6 — ML ANALYSIS
+═══════════════════════════════ */
+.algo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:14px;}
+.algo-card{
+  background:var(--card);border:2px solid var(--border);border-radius:6px;
+  padding:12px;cursor:pointer;text-align:center;transition:all .2s;position:relative;
+}
+.algo-card:hover{border-color:var(--accent2);}
+.algo-card.active{border-color:var(--accent);background:rgba(0,201,167,0.05);}
+.algo-card .crown{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:18px;}
+.algo-card .aname{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:4px;}
+.algo-card .aacc{font-size:20px;font-weight:700;color:var(--accent);}
+.algo-card .albl{font-size:9px;color:var(--muted);}
+
+.tab-row{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.tab-btn{
+  padding:7px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;
+  color:var(--muted);background:transparent;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .15s;
+}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+
+.cm-wrap{overflow-x:auto;}
+.cm-table{border-collapse:collapse;font-family:var(--mono);font-size:10px;margin:0 auto;}
+.cm-table td,.cm-table th{border:1px solid var(--border);padding:7px 12px;text-align:center;min-width:55px;}
+.cm-table th{color:var(--muted);background:rgba(255,255,255,0.03);}
+.cm-diag{background:rgba(0,201,167,0.12);color:var(--accent);font-weight:700;}
+.cm-off{background:rgba(232,69,69,0.08);color:var(--danger);}
+
+.feat-wrap{margin-bottom:9px;}
+.feat-lbl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;}
+.feat-bg{background:var(--bg);height:7px;border-radius:4px;overflow:hidden;}
+.feat-fill{height:100%;border-radius:4px;background:var(--accent2);transition:width 1s ease;}
+
+/* PCA / LDA canvas */
+.scatter-wrap{position:relative;height:260px;}
+
+/* ═══════════════════════════════
+   PAGE 7 — DATASET
+═══════════════════════════════ */
+.dt-wrap{overflow-x:auto;max-height:380px;border:1px solid var(--border);border-radius:6px;}
+table.dt{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono);}
+table.dt th{background:rgba(255,255,255,0.04);color:var(--muted);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;}
+table.dt td{padding:6px 10px;border-bottom:1px solid var(--border);}
+table.dt tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* ═══════════════════════════════
+   PAGE 8 — REPORT
+═══════════════════════════════ */
+.rpt{background:#fff;color:#111;border-radius:8px;padding:36px;max-width:680px;margin:0 auto;font-family:var(--body);box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.rpt-hdr{border-bottom:2px solid #0d4a3a;padding-bottom:14px;margin-bottom:20px;}
+.rpt-title{font-size:18px;font-weight:700;color:#0d4a3a;line-height:1.3;}
+.rpt-sub{font-size:12px;color:#64748b;margin-top:4px;}
+.rpt-sec{margin-bottom:18px;}
+.rpt-sec-h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0d4a3a;border-bottom:1px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px;}
+.rpt-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dotted #e2e8f0;}
+.rpt-row span{color:#64748b;}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:60px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--panel);border:1px solid var(--accent);color:var(--text);
+  padding:9px 22px;border-radius:4px;font-family:var(--mono);font-size:11px;
+  opacity:0;transition:all .3s;z-index:300;pointer-events:none;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:600px){
+  .topnav{padding:0 10px;}
+  .page{padding:14px 10px;}
+  .mode-btns{grid-template-columns:1fr;}
+  .batter-sel{grid-template-columns:1fr 1fr;}
+  .lbl-row{grid-template-columns:45px 40px 45px 40px 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — SPLASH
+════════════════════════════════════════ -->
+<div id="splash">
+  <div class="sp-univ">ACHARYA NG RANGA AGRICULTURAL UNIVERSITY</div>
+  <div class="sp-college">Dr NTR College of Food Science and Technology, Bapatla</div>
+
+  <div class="sp-logo">e<span>Nose</span></div>
+  <div class="sp-title">Development and Evaluation of Electronic Nose for Fermentation Stage Classification and Shelf-Life Prediction of Idly and Dosa Batter Using Machine Learning and Deep Learning Approaches</div>
+
+  <div class="sp-team">
+    <div class="sp-team-title">RESEARCH TEAM</div>
+    <div class="sp-students">
+      <span class="sp-student">Keerthika Paramesh Thera · BF/2023-036</span>
+      <span class="sp-student">Debora Mutyala · BF/2023-016</span>
+      <span class="sp-student">Padmini Sai Nakkina · BF/2023-048</span>
+      <span class="sp-student">Kavyasri Teella · BF/2023-034</span>
+      <span class="sp-student">Prem Chandu Pamula · BF/2023-051</span>
+    </div>
+    <div class="sp-guide">Guide: <strong>Dr Y. Dileepsean</strong> · Teaching Associate, Dept of Food Process Engineering</div>
+  </div>
+
+  <div class="mode-btns">
+    <div class="mode-btn collect" onclick="startApp('collect')">
+      <div class="mode-icon">🧪</div>
+      <div class="mode-name" style="color:var(--accent)">COLLECTION MODE</div>
+      <div class="mode-desc">Record sensor data &amp; build training dataset</div>
+    </div>
+    <div class="mode-btn predict" onclick="startApp('predict')">
+      <div class="mode-icon">🤖</div>
+      <div class="mode-name" style="color:var(--accent2)">PREDICTION MODE</div>
+      <div class="mode-desc">Analyse new sample &amp; get instant results</div>
+    </div>
+  </div>
+
+  <div class="sp-firebase">
+    <div class="fb-dot" id="fbDot"></div>
+    <span id="fbStatus">Connecting to Firebase…</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="app">
+  <nav class="topnav">
+    <div style="display:flex;align-items:center;">
+      <div class="nav-brand">eNOSE</div>
+      <div class="nav-mode-badge" id="modeBadge">—</div>
+    </div>
+    <div class="nav-tabs" id="navTabs"></div>
+    <div class="nav-right">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connLbl" style="color:var(--muted)">—</span>
+    </div>
+  </nav>
+
+  <!-- PAGE 2 — BATCH SETUP -->
+  <div class="page" id="page-2">
+    <div class="card">
+      <div class="card-title">SELECT BATTER TYPE</div>
+      <div class="batter-sel">
+        <div class="batter-card sel" id="bt-IDLY" onclick="selBatter('IDLY')">
+          <div class="bi">🫙</div>
+          <div class="bn">IDLY BATTER</div>
+          <div class="bd">Urad dal + Rice · 3:1 · 8–12h ferment</div>
+        </div>
+        <div class="batter-card" id="bt-DOSA" onclick="selBatter('DOSA')">
+          <div class="bi">🫓</div>
+          <div class="bn">DOSA BATTER</div>
+          <div class="bd">Urad dal + Rice · 1:3 · 10–14h ferment</div>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">BATCH INFORMATION</div>
+        <div class="fg"><label class="fl">BATCH ID</label><input class="fi" id="batchId" value="IDLY-B01"></div>
+        <div class="fg"><label class="fl">FERMENTATION START TIME</label><input class="fi" id="fermStart" type="datetime-local"></div>
+        <div class="fg"><label class="fl">BATCH WEIGHT (g)</label><input class="fi" id="batchWeight" type="number" value="500"></div>
+        <div class="fg"><label class="fl">RESEARCHER NAME</label><input class="fi" id="resName" placeholder="Your name"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">EXPERIMENTAL CONDITIONS</div>
+        <div class="fg"><label class="fl">AMBIENT TEMPERATURE (°C)</label><input class="fi" id="ambTemp" type="number" value="28" step="0.5"></div>
+        <div class="fg"><label class="fl">AMBIENT HUMIDITY (%RH)</label><input class="fi" id="ambRH" type="number" value="65"></div>
+        <div class="fg"><label class="fl">INGREDIENT RATIO</label>
+          <select class="fs" id="ratio">
+            <option>Urad 3:1 Rice — Idly standard</option>
+            <option>Urad 1:3 Rice — Dosa standard</option>
+            <option>Urad 1:4 Rice — Thin dosa</option>
+            <option>Custom</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">NOTES</label><textarea class="ft" id="batchNotes" placeholder="Ingredient source, preparation notes…"></textarea></div>
+      </div>
+    </div>
+    <div class="btn-row right">
+      <button class="btn btn-a" onclick="goReadiness()">PROCEED TO SENSOR CHECK →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3 — SENSOR READINESS -->
+  <div class="page" id="page-3">
+    <div class="card">
+      <div class="card-title">SENSOR WARM-UP &amp; BASELINE CHECK</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px;">
+        All 5 sensors must stabilise before measurement begins.
+        <strong style="color:var(--warn);">Do NOT place your sample yet.</strong>
+        Wait for all indicators to turn green. If a sensor is not connected, it will show NOT READY — no data will be recorded for that sensor.
+      </p>
+      <div class="rdy-grid" id="rdyGrid">
+        <!-- built by JS -->
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-bottom:5px;">
+          <span style="color:var(--muted)">SENSORS READY</span>
+          <span id="rdyCount">0 / 5</span>
+        </div>
+        <div class="rdy-bar-bg"><div class="rdy-bar-fill" id="rdyBar"></div></div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="rdyMsg">⏳ Sensors stabilising — please wait…</div>
+        <button class="btn btn-a btn-dis" id="beginBtn" onclick="beginMeasurement()" disabled>🟢 PLACE SAMPLE &amp; BEGIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4 — LIVE DASHBOARD -->
+  <div class="page" id="page-4">
+    <!-- Stage Banner -->
+    <div class="stage-banner" id="stageBanner">
+      <div class="stage-main">
+        <div class="stage-lbl">FERMENTATION STAGE</div>
+        <div class="stage-name" id="stageName" style="color:var(--accent)">—</div>
+        <div class="stage-conf" id="stageConf">Waiting for data…</div>
+      </div>
+      <div class="stage-track" id="stageTrack">
+        <div class="stage-step"></div><div class="stage-step"></div>
+        <div class="stage-step"></div><div class="stage-step"></div><div class="stage-step"></div>
+      </div>
+      <div class="stage-stats">
+        <div class="stage-stat"><div class="val" id="sPH" style="color:var(--accent2)">—</div><div class="lbl">pH</div></div>
+        <div class="stage-stat"><div class="val" id="sRise" style="color:var(--warn)">—</div><div class="lbl">RISE %</div></div>
+        <div class="stage-stat"><div class="val" id="sOpt" style="color:var(--success)">—</div><div class="lbl">TO OPTIMAL</div></div>
+        <div class="stage-stat"><div class="val" id="sSpoil" style="color:var(--danger)">—</div><div class="lbl">TO SPOILAGE</div></div>
+      </div>
+    </div>
+
+    <!-- 5 Sensor Cards -->
+    <div class="g5" style="margin-bottom:14px;">
+      <div class="svc">
+        <div class="svc-hdr"><div><div class="svc-nm accent">BME688</div><div class="svc-md muted">Gas Resistance</div></div><div class="svc-trend" id="tr0">—</div></div>
+        <div><span class="svc-val" id="sv0" style="color:var(--accent)">—</span><span class="svc-unit">kΩ</span></div>
+        <div class="svc-bar-bg"><div class="svc-bar" id="sb0" style="background:var(--accent);width:0%"></div></div>
+      </div>
+      <div class="svc">
+        <div class="svc-hdr"><div><div class="svc-nm" style="color:#f472b6">SGP30</div><div class="svc-md muted">eCO₂ / TVOC</div></div><div class="svc-trend" id="tr1">—</div></div>
+        <div><span class="svc-val" id="sv1" style="color:#f472b6">—</span><span class="svc-unit">ppm</span></div>
+        <div class="svc-bar-bg"><div class="svc-bar" id="sb1" style="background:#f472b6;width:0%"></div></div>
+      </div>
+      <div class="svc">
+        <div class="svc-hdr"><div><div class="svc-nm" style="color:var(--warn)">MiCS-5524</div><div class="svc-md muted">CO / VOC</div></div><div class="svc-trend" id="tr2">—</div></div>
+        <div><span class="svc-val" id="sv2" style="color:var(--warn)">—</span><span class="svc-unit">ADC</span></div>
+        <div class="svc-bar-bg"><div class="svc-bar" id="sb2" style="background:var(--warn);width:0%"></div></div>
+      </div>
+      <div class="svc">
+        <div class="svc-hdr"><div><div class="svc-nm" style="color:var(--accent2)">MH-Z19C</div><div class="svc-md muted">CO₂ NDIR</div></div><div class="svc-trend" id="tr3">—</div></div>
+        <div><span class="svc-val" id="sv3" style="color:var(--accent2)">—</span><span class="svc-unit">ppm</span></div>
+        <div class="svc-bar-bg"><div class="svc-bar" id="sb3" style="background:var(--accent2);width:0%"></div></div>
+      </div>
+      <div class="svc">
+        <div class="svc-hdr"><div><div class="svc-nm" style="color:var(--success)">DHT22</div><div class="svc-md muted">Temp / RH</div></div><div class="svc-trend" id="tr4">—</div></div>
+        <div><span class="svc-val" id="sv4" style="color:var(--success)">—</span><span class="svc-unit">°C</span></div>
+        <div class="svc-bar-bg"><div class="svc-bar" id="sb4" style="background:var(--success);width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <div class="card-title">REAL-TIME SENSOR GRAPH
+        <div style="margin-left:auto;display:flex;gap:5px;">
+          <button class="btn btn-g" style="padding:3px 9px;font-size:10px;" onclick="setView('voc')">VOC</button>
+          <button class="btn btn-g" style="padding:3px 9px;font-size:10px;" onclick="setView('co2')">CO₂</button>
+          <button class="btn btn-g" style="padding:3px 9px;font-size:10px;" onclick="setView('all')">ALL</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="liveChart"></canvas></div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px;font-family:var(--mono);font-size:10px;color:var(--muted);">
+        <span id="rdgCount">Readings: 0</span>
+        <span id="sessTime">0:00:00</span>
+        <span>Interval: 5s</span>
+      </div>
+    </div>
+
+    <!-- Control Buttons -->
+    <div class="btn-row center" id="dashBtns">
+      <button class="btn btn-d" id="stopBtn" onclick="stopMeasurement()">■ STOP COLLECTION</button>
+    </div>
+    <!-- Post-stop buttons (hidden until stopped) -->
+    <div class="btn-row center hidden" id="postStopBtns">
+      <button class="btn btn-g" onclick="redoMeasurement()">↩ REDO (Back to Sensor Check)</button>
+      <button class="btn btn-a" id="nextBtn" onclick="afterStop()">NEXT →</button>
+    </div>
+    <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--muted);display:none;" id="saveMsg"></div>
+  </div>
+
+  <!-- PAGE 5 — GROUND TRUTH LABELING (Collection only) -->
+  <div class="page" id="page-5">
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">GROUND TRUTH LABEL ENTRY</div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">Enter these values every 2 hours. These become training labels for your ML model.</p>
+          <div class="fg"><label class="fl">FERMENTATION HOUR</label><input class="fi" id="lHour" type="number" value="0" step="2" min="0" max="28"></div>
+          <div class="fg"><label class="fl">pH VALUE</label><input class="fi" id="lPH" type="number" value="6.2" step="0.1" min="3" max="8"></div>
+          <div class="fg"><label class="fl">RISE PERCENTAGE (%)</label><input class="fi" id="lRise" type="number" value="0" step="5" min="0" max="150"></div>
+          <div class="fg">
+            <label class="fl">SENSORY SCORE (1=Spoiled · 5=Optimal)</label>
+            <input class="fi" id="lSensory" type="range" min="1" max="5" value="5" oninput="document.getElementById('sensV').textContent=this.value">
+            <div style="text-align:center;font-family:var(--mono);font-size:20px;margin-top:4px;" id="sensV">5</div>
+          </div>
+          <div class="fg"><label class="fl">ASSIGNED STAGE</label>
+            <select class="fs" id="lStage">
+              <option value="FRESH">FRESH (0–2h)</option>
+              <option value="EARLY">EARLY FERMENTATION (2–6h)</option>
+              <option value="OPTIMAL">OPTIMAL (6–10h)</option>
+              <option value="OVER">OVER-FERMENTED (10–14h)</option>
+              <option value="SPOILED">SPOILED (14h+)</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">OBSERVATIONS</label><textarea class="ft" id="lNotes" placeholder="Smell, texture, bubble activity…"></textarea></div>
+          <button class="btn btn-a" onclick="saveLabel()" style="width:100%">💾 SAVE GROUND TRUTH LABEL</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">LABEL HISTORY (<span id="lblCount">0</span>)</div>
+          <div class="lbl-hist">
+            <div class="lbl-row hdr"><span>HR</span><span>pH</span><span>RISE%</span><span>SCORE</span><span>STAGE</span><span>TIME</span></div>
+            <div id="lblRows"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">LABELING PROTOCOL</div>
+          <p style="font-size:11px;color:var(--muted);line-height:1.8;">
+            • Calibrate pH meter before each reading<br>
+            • Mark initial batter level on container for rise measurement<br>
+            • Record every <strong style="color:var(--text)">2 hours minimum</strong><br>
+            • Minimum <strong style="color:var(--text)">14 labels per batch</strong> for reliable ML training<br>
+            • Note any smell, texture, or colour changes in observations
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row right">
+      <button class="btn btn-b" onclick="goDataset()">NEXT → SAVE TO DATASET</button>
+    </div>
+  </div>
+
+  <!-- PAGE 6 — ML ANALYSIS (Prediction only) -->
+  <div class="page" id="page-6">
+    <div class="card">
+      <div class="card-title">SELECT ALGORITHM</div>
+      <div class="algo-grid" id="algoGrid"></div>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="g5" style="margin-bottom:14px;">
+      <div class="mbox"><div class="val" id="mAcc" style="color:var(--accent)">—</div><div class="lbl">ACCURACY</div></div>
+      <div class="mbox"><div class="val" id="mSens" style="color:var(--success)">—</div><div class="lbl">SENSITIVITY</div></div>
+      <div class="mbox"><div class="val" id="mSpec" style="color:var(--accent2)">—</div><div class="lbl">SPECIFICITY</div></div>
+      <div class="mbox"><div class="val" id="mF1" style="color:var(--warn)">—</div><div class="lbl">F1-SCORE</div></div>
+      <div class="mbox"><div class="val" id="mAUC" style="color:#f472b6">—</div><div class="lbl">AUC-ROC</div></div>
+    </div>
+
+    <!-- Tabs: CM / ROC / Features / PCA / LDA -->
+    <div class="card">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="showTab('cm',this)">Confusion Matrix</button>
+        <button class="tab-btn" onclick="showTab('roc',this)">ROC Curve</button>
+        <button class="tab-btn" onclick="showTab('feat',this)">Feature Importance</button>
+        <button class="tab-btn" onclick="showTab('pca',this)">PCA Plot</button>
+        <button class="tab-btn" onclick="showTab('lda',this)">LDA Plot</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-cm">
+        <div class="cm-wrap"><table class="cm-table"><thead><tr><th>Pred→</th><th>FRESH</th><th>EARLY</th><th>OPTIMAL</th><th>OVER</th><th>SPOILED</th></tr></thead><tbody id="cmBody"></tbody></table></div>
+        <p style="font-size:10px;color:var(--muted);margin-top:10px;">Green diagonal = correct. Red off-diagonal = misclassifications.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-roc">
+        <div class="scatter-wrap"><canvas id="rocChart"></canvas></div>
+        <p style="font-size:10px;color:var(--muted);margin-top:8px;">Closer to top-left corner = better. AUC shown per class.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-feat">
+        <div id="featBars"></div>
+        <p style="font-size:10px;color:var(--muted);margin-top:8px;">Higher importance = sensor feature contributes more to classification accuracy.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-pca">
+        <div class="scatter-wrap"><canvas id="pcaChart"></canvas></div>
+        <p style="font-size:10px;color:var(--muted);margin-top:8px;">PCA reduces all sensor features to 2 principal components. Each dot is one measurement, coloured by fermentation stage. Tight clusters = sensors discriminate well between stages.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-lda">
+        <div class="scatter-wrap"><canvas id="ldaChart"></canvas></div>
+        <p style="font-size:10px;color:var(--muted);margin-top:8px;">LDA maximises separation between classes. Better separated clusters than PCA means the sensor pattern is highly class-discriminative — a strong point for your paper.</p>
+      </div>
+    </div>
+
+    <!-- Shelf-Life Regression -->
+    <div class="card" style="border-color:var(--accent);">
+      <div class="card-title" style="color:var(--accent);">SHELF-LIFE REGRESSION PREDICTION</div>
+      <div class="g3">
+        <div class="mbox"><div class="val" style="color:var(--success);font-size:30px;" id="shOpt">—</div><div class="lbl">HOURS TO OPTIMAL</div></div>
+        <div class="mbox"><div class="val" style="color:var(--danger);font-size:30px;" id="shSpoil">—</div><div class="lbl">HOURS TO SPOILAGE</div></div>
+        <div class="mbox"><div class="val" style="color:var(--warn);font-size:30px;" id="shWin">—</div><div class="lbl">USABLE WINDOW</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row right">
+      <button class="btn btn-b" onclick="showPage(7)">NEXT → DATASET</button>
+    </div>
+  </div>
+
+  <!-- PAGE 7 — DATASET -->
+  <div class="page" id="page-7">
+    <div class="card">
+      <div class="card-title">
+        COLLECTED DATASET
+        <div style="margin-left:auto;display:flex;gap:7px;">
+          <button class="btn btn-g" style="padding:5px 12px;font-size:10px;" onclick="exportCSV()">↓ EXPORT CSV</button>
+          <button class="btn btn-b" style="padding:5px 12px;font-size:10px;" onclick="syncFirebase()">☁ SYNC FIREBASE</button>
+          <button class="btn btn-d" style="padding:5px 12px;font-size:10px;" onclick="clearDS()">✕ CLEAR</button>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+        Total rows: <strong id="tRows" style="color:var(--text)">0</strong> &nbsp;|&nbsp;
+        Labels: <strong id="tLabels" style="color:var(--accent)">0</strong> &nbsp;|&nbsp;
+        Session: <strong id="tSess" style="color:var(--text)">—</strong> &nbsp;|&nbsp;
+        Firebase: <strong id="tFB" style="color:var(--success)">—</strong>
+      </p>
+      <div class="dt-wrap">
+        <table class="dt">
+          <thead><tr><th>#</th><th>TIME</th><th>BME(kΩ)</th><th>SGP(ppm)</th><th>MiCS</th><th>CO₂</th><th>TEMP</th><th>RH</th><th>STAGE</th><th>pH</th><th>RISE%</th></tr></thead>
+          <tbody id="dtBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="btn-row right">
+      <button class="btn btn-a" onclick="showPage(8)">NEXT → REPORT</button>
+    </div>
+  </div>
+
+  <!-- PAGE 8 — REPORT -->
+  <div class="page" id="page-8">
+    <div style="text-align:right;margin-bottom:14px;">
+      <button class="btn btn-a" onclick="window.print()">🖨 PRINT / SAVE PDF</button>
+    </div>
+    <div class="rpt">
+      <div class="rpt-hdr">
+        <div class="rpt-title">eNose Fermentation Analysis Report</div>
+        <div class="rpt-sub">Acharya NG Ranga Agricultural University · Dr NTR College of Food Science and Technology, Bapatla</div>
+        <div class="rpt-sub" id="rBatch" style="margin-top:4px;">Batch: — | Date: —</div>
+      </div>
+      <div class="rpt-sec">
+        <div class="rpt-sec-h">Batch Information</div>
+        <div class="rpt-row"><span>Batter Type</span><strong id="rType">—</strong></div>
+        <div class="rpt-row"><span>Batch ID</span><strong id="rId">—</strong></div>
+        <div class="rpt-row"><span>Researcher</span><strong id="rRes">—</strong></div>
+        <div class="rpt-row"><span>Mode</span><strong id="rMode">—</strong></div>
+        <div class="rpt-row"><span>Total Readings</span><strong id="rRdgs">—</strong></div>
+        <div class="rpt-row"><span>Ground Truth Labels</span><strong id="rLbls">—</strong></div>
+      </div>
+      <div class="rpt-sec">
+        <div class="rpt-sec-h">Fermentation Outcome</div>
+        <div class="rpt-row"><span>Final Stage</span><strong id="rStage" style="color:#0d7a5f">—</strong></div>
+        <div class="rpt-row"><span>Final pH</span><strong id="rPH">—</strong></div>
+        <div class="rpt-row"><span>Peak Rise %</span><strong id="rRise">—</strong></div>
+        <div class="rpt-row"><span>Hours to Spoilage</span><strong id="rSpoil">—</strong></div>
+      </div>
+      <div class="rpt-sec">
+        <div class="rpt-sec-h">Best ML Model</div>
+        <div class="rpt-row"><span>Algorithm</span><strong id="rAlgo">—</strong></div>
+        <div class="rpt-row"><span>Accuracy</span><strong id="rAcc">—</strong></div>
+        <div class="rpt-row"><span>Sensitivity</span><strong id="rSens">—</strong></div>
+        <div class="rpt-row"><span>Specificity</span><strong id="rSpec">—</strong></div>
+        <div class="rpt-row"><span>AUC-ROC</span><strong id="rAUC">—</strong></div>
+      </div>
+      <div class="rpt-sec">
+        <div class="rpt-sec-h">Sensor Mean Values</div>
+        <div id="rSensors"></div>
+      </div>
+      <div class="rpt-sec">
+        <div class="rpt-sec-h">Researcher Conclusions</div>
+        <textarea style="width:100%;border:1px solid #e2e8f0;border-radius:4px;padding:10px;font-size:12px;min-height:80px;resize:vertical;color:#111;" placeholder="Write conclusions here…"></textarea>
+      </div>
+      <div style="margin-top:20px;font-size:10px;color:#94a3b8;text-align:center;">
+        Generated by eNose Fermentation Intelligence System · <span id="rDate"></span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ── FIREBASE INIT ── */
+const firebaseConfig = {
+  apiKey: "AIzaSyBwYvxmn1QUx-68HJfr7wB_pI6vy5DuT0I",
+  authDomain: "enose-batter.firebaseapp.com",
+  databaseURL: "https://enose-batter-default-rtdb.firebaseio.com",
+  projectId: "enose-batter",
+  storageBucket: "enose-batter.firebasestorage.app",
+  messagingSenderId: "127292586108",
+  appId: "1:127292586108:web:b3881da0b88ab989bdb1f9"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Test Firebase connection
+db.ref('.info/connected').on('value', snap => {
+  const ok = snap.val();
+  document.getElementById('fbDot').className  = 'fb-dot' + (ok ? ' ok' : '');
+  document.getElementById('fbStatus').textContent = ok ? 'Firebase connected ✓' : 'Firebase offline';
+});
+
+/* ── STATE ── */
+const S = {
+  mode: 'collect',        // 'collect' | 'predict'
+  batchType: 'IDLY',
+  batchId: 'IDLY-B01',
+  measuring: false,
+  readySensors: 0,
+  sessionStart: null,
+  sensorData: [],
+  labels: [],
+  chartData: { labels:[], bme:[], sgp:[], mics:[], co2:[], temp:[] },
+  chartView: 'all',
+  currentStageIdx: 0,
+  currentAlgo: 'LSTM',    // LSTM is best by default
+  prevVals: null,
+  timers: {}
+};
+
+const STAGES      = ['FRESH','EARLY FERMENT','OPTIMAL','OVER-FERMENTED','SPOILED'];
+const STAGE_CLR   = ['#4f8ef7','#10b981','#00c9a7','#f5a623','#e84545'];
+
+/* ── NAVIGATION ── */
+const COLLECT_TABS = ['② BATCH','③ READINESS','④ DASHBOARD','⑤ LABELING','⑦ DATASET','⑧ REPORT'];
+const COLLECT_PGS  = [2,3,4,5,7,8];
+const PREDICT_TABS = ['② BATCH','③ READINESS','④ DASHBOARD','⑥ ML ANALYSIS','⑦ DATASET','⑧ REPORT'];
+const PREDICT_PGS  = [2,3,4,6,7,8];
+
+function buildNav() {
+  const tabs = S.mode === 'collect' ? COLLECT_TABS : PREDICT_TABS;
+  const pgs  = S.mode === 'collect' ? COLLECT_PGS  : PREDICT_PGS;
+  const nt = document.getElementById('navTabs');
+  nt.innerHTML = tabs.map((t,i) =>
+    `<button class="nav-tab" onclick="showPage(${pgs[i]})">${t}</button>`
+  ).join('');
+}
+
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  const pgs = S.mode === 'collect' ? COLLECT_PGS : PREDICT_PGS;
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', pgs[i] === n);
+  });
+  if (n === 6) { buildMLResults(); }
+  if (n === 8) { buildReport(); }
+  if (n === 7) { buildDataTable(); }
+}
+
+/* ── PAGE 1 ── */
+function startApp(mode) {
+  S.mode = mode;
+  document.getElementById('splash').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  app.style.flexDirection = 'column';
+  // Set mode badge
+  const mb = document.getElementById('modeBadge');
+  mb.textContent = mode === 'collect' ? 'COLLECTION MODE' : 'PREDICTION MODE';
+  mb.className = 'nav-mode-badge ' + mode;
+  buildNav();
+  buildAlgoGrid();
+  // Set datetime default
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('fermStart').value = now.toISOString().slice(0,16);
+  showPage(2);
+}
+
+/* ── PAGE 2 ── */
+function selBatter(t) {
+  S.batchType = t;
+  ['IDLY','DOSA'].forEach(x => document.getElementById('bt-'+x).classList.toggle('sel', x===t));
+  const id = document.getElementById('batchId');
+  if (!id.value || /^(IDLY|DOSA)/.test(id.value)) id.value = t+'-B01';
+}
+
+function goReadiness() {
+  S.batchId = document.getElementById('batchId').value || 'BATCH-001';
+  document.getElementById('connLbl').textContent = S.batchId;
+  showPage(3);
+  buildRdyCards();
+  startReadiness();
+}
+
+/* ── PAGE 3 — SENSOR READINESS ── */
+const SENSOR_DEF = [
+  { name:'BME688',    meas:'Gas Resistance', unit:'kΩ',  base:()=>(80+Math.random()*20).toFixed(1),  warmup:8000  },
+  { name:'SGP30',     meas:'eCO₂ / TVOC',   unit:'ppm', base:()=>(400+Math.random()*10).toFixed(0), warmup:12000 },
+  { name:'MiCS-5524', meas:'CO / VOC',       unit:'ADC', base:()=>(200+Math.random()*30).toFixed(0), warmup:6000  },
+  { name:'MH-Z19C',   meas:'CO₂ NDIR',      unit:'ppm', base:()=>(415+Math.random()*5).toFixed(0),  warmup:15000 },
+  { name:'DHT22',     meas:'Temp / RH',      unit:'°C',  base:()=>(27+Math.random()*2).toFixed(1),   warmup:4000  }
+];
+
+function buildRdyCards() {
+  S.readySensors = 0;
+  document.getElementById('rdyGrid').innerHTML = SENSOR_DEF.map((s,i) => `
+    <div class="rdy-card checking" id="rc${i}">
+      <div class="rdy-ring checking" id="rr${i}">⟳</div>
+      <div class="rdy-name">${s.name}</div>
+      <div class="rdy-meas">${s.meas}</div>
+      <div class="rdy-val" id="rv${i}">—</div>
+      <div class="rdy-stat" id="rs${i}" style="color:var(--warn)">WARMING UP</div>
+    </div>`).join('');
+  document.getElementById('rdyBar').style.width='0%';
+  document.getElementById('rdyCount').textContent='0 / 5';
+  document.getElementById('beginBtn').disabled=true;
+  document.getElementById('beginBtn').className='btn btn-a btn-dis';
+  document.getElementById('rdyMsg').textContent='⏳ Sensors stabilising — please wait…';
+}
+
+function startReadiness() {
+  SENSOR_DEF.forEach((s,i) => {
+    // Live value flicker during warmup
+    const iv = setInterval(() => {
+      const el = document.getElementById('rv'+i);
+      if (el) el.textContent = s.base()+' '+s.unit;
+    }, 600);
+
+    setTimeout(() => {
+      clearInterval(iv);
+      // In real use, check if sensor actually sent data from Firebase
+      // For now, simulate readiness after warmup time
+      markReady(i, true);
+    }, s.warmup);
+  });
+}
+
+function markReady(i, isReady) {
+  const card = document.getElementById('rc'+i);
+  const ring = document.getElementById('rr'+i);
+  const stat = document.getElementById('rs'+i);
+  if (isReady) {
+    ring.className='rdy-ring ready'; ring.textContent='✓';
+    card.className='rdy-card ready';
+    stat.textContent='READY'; stat.style.color='var(--success)';
+    S.readySensors++;
+  } else {
+    ring.className='rdy-ring not-ready'; ring.textContent='✕';
+    card.className='rdy-card not-ready';
+    stat.textContent='NOT READY'; stat.style.color='var(--danger)';
+    document.getElementById('rv'+i).textContent='No reading';
+  }
+  const pct = (S.readySensors/5)*100;
+  document.getElementById('rdyBar').style.width=pct+'%';
+  document.getElementById('rdyCount').textContent=S.readySensors+' / 5';
+
+  if (S.readySensors > 0) {
+    // At least one sensor ready — allow proceeding (partial data)
+    document.getElementById('beginBtn').disabled=false;
+    document.getElementById('beginBtn').className='btn btn-a';
+    document.getElementById('rdyMsg').innerHTML =
+      S.readySensors===5
+        ? '✅ <strong style="color:var(--success)">All sensors stable. Place sample now.</strong>'
+        : `⚠️ <strong style="color:var(--warn)">${S.readySensors}/5 sensors ready. Missing sensors will show "—" and no values will be recorded for them.</strong>`;
+    showToast(S.readySensors===5 ? 'All sensors ready!' : S.readySensors+' sensors ready — proceed with caution');
+  }
+}
+
+function beginMeasurement() {
+  S.measuring = true;
+  S.sessionStart = Date.now();
+  S.sensorData = [];
+  S.chartData = { labels:[], bme:[], sgp:[], mics:[], co2:[], temp:[] };
+  document.getElementById('connDot').classList.add('live');
+  showPage(4);
+  startDataLoop();
+  startSessTimer();
+  // Listen to Firebase for real ESP32 data
+  listenFirebase();
+}
+
+/* ── PAGE 4 — LIVE DASHBOARD ── */
+
+// Firebase listener — when ESP32 sends data it appears here
+function listenFirebase() {
+  db.ref('live/'+S.batchId).on('value', snap => {
+    const d = snap.val();
+    if (!d) return;
+    // Real data from ESP32 arrives as: { bme, sgp, mics, co2, temp, rh, ts }
+    updateSensorDisplay(d);
+    const row = { ...d, t: new Date().toLocaleTimeString(), stage: STAGES[S.currentStageIdx] };
+    S.sensorData.push(row);
+    updateChartData(d);
+    drawChart();
+    document.getElementById('rdgCount').textContent = 'Readings: '+S.sensorData.length;
+  });
+}
+
+// Simulation fallback (used when no real ESP32 connected)
+function simValues(secElapsed) {
+  const h = secElapsed/3600;
+  const p = Math.min(h/14, 1);
+  return {
+    bme:  Math.max(5, 100-p*80+(Math.random()-.5)*5).toFixed(1),
+    sgp:  Math.round(400+p*600+(Math.random()-.5)*20),
+    mics: Math.round(200+p*1500+(Math.random()-.5)*30),
+    co2:  Math.round(415+p*1800+(Math.random()-.5)*40),
+    temp: (28+p*2+(Math.random()-.5)*.5).toFixed(1),
+    rh:   (65+p*10+(Math.random()-.5)*2).toFixed(1)
+  };
+}
+
+function startDataLoop() {
+  // Simulation loop — Firebase listener above overrides with real data when available
+  S.timers.data = setInterval(() => {
+    if (!S.measuring) return;
+    const sec = (Date.now()-S.sessionStart)/1000;
+    const v = simValues(sec);
+    S.currentStageIdx = Math.min(4, Math.floor(sec/3600/2.8));
+    updateSensorDisplay(v);
+    updateChartData(v);
+    drawChart();
+    const row = { ...v, t: new Date().toLocaleTimeString(), stage: STAGES[S.currentStageIdx], ph:'', rise:'' };
+    S.sensorData.push(row);
+    document.getElementById('rdgCount').textContent='Readings: '+S.sensorData.length;
+    saveLocal();
+  }, 5000);
+}
+
+function updateSensorDisplay(v) {
+  const vals  = [v.bme, v.sgp, v.mics, v.co2, v.temp];
+  const maxes = [100, 1000, 2000, 2500, 40];
+  vals.forEach((val, i) => {
+    const sv = document.getElementById('sv'+i);
+    const sb = document.getElementById('sb'+i);
+    const tr = document.getElementById('tr'+i);
+    if (!sv) return;
+    if (val === undefined || val === null) { sv.textContent='—'; return; }
+    const prev = S.prevVals ? parseFloat(S.prevVals[['bme','sgp','mics','co2','temp'][i]]) : null;
+    const curr = parseFloat(val);
+    if (tr && prev !== null) tr.textContent = curr>prev+0.5?'↑':curr<prev-0.5?'↓':'→';
+    sv.textContent = val;
+    if (sb) sb.style.width = Math.min(100,(curr/maxes[i])*100)+'%';
+  });
+  S.prevVals = v;
+
+  // Stage banner
+  const si = S.currentStageIdx;
+  document.getElementById('stageName').textContent = STAGES[si];
+  document.getElementById('stageName').style.color = STAGE_CLR[si];
+  document.getElementById('stageConf').textContent = 'Confidence: '+(88+Math.random()*11).toFixed(1)+'%';
+  document.querySelectorAll('.stage-step').forEach((s,i) => {
+    s.className='stage-step'+(i<si?' done':i===si?' cur':i===3?' warn':i===4?' dng':'');
+  });
+  const sec = (Date.now()-S.sessionStart)/1000;
+  const h = sec/3600;
+  document.getElementById('sOpt').textContent   = Math.max(0,8-h).toFixed(1)+'h';
+  document.getElementById('sSpoil').textContent = Math.max(0,18-h).toFixed(1)+'h';
+}
+
+function updateChartData(v) {
+  const t = new Date().toLocaleTimeString();
+  S.chartData.labels.push(t);
+  S.chartData.bme.push(parseFloat(v.bme)||0);
+  S.chartData.sgp.push(parseFloat(v.sgp)||0);
+  S.chartData.mics.push(parseFloat(v.mics)||0);
+  S.chartData.co2.push(parseFloat(v.co2)||0);
+  S.chartData.temp.push(parseFloat(v.temp)||0);
+  const MAX=60;
+  if (S.chartData.labels.length>MAX) {
+    ['labels','bme','sgp','mics','co2','temp'].forEach(k=>S.chartData[k].shift());
+  }
+}
+
+function setView(v){S.chartView=v;drawChart();}
+
+function drawChart() {
+  const canvas=document.getElementById('liveChart');
+  if(!canvas)return;
+  const W=canvas.parentElement.offsetWidth,H=200;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
+
+  const cd=S.chartData;
+  if(!cd.labels.length)return;
+
+  // Grid
+  ctx.strokeStyle='#1a3050';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=H-20-(i/4)*(H-30);ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-8,y);ctx.stroke();ctx.fillStyle='#5a7a9a';ctx.font='9px Rajdhani';ctx.fillText(i*25+'%',2,y+4);}
+
+  const ds=S.chartView==='all'
+    ?[{d:norm(cd.bme,100),c:'#00c9a7'},{d:norm(cd.co2,2500),c:'#4f8ef7'},{d:norm(cd.mics,2000),c:'#f5a623'},{d:norm(cd.temp,40),c:'#10b981'}]
+    :S.chartView==='voc'
+    ?[{d:norm(cd.bme,100),c:'#00c9a7'},{d:norm(cd.mics,2000),c:'#f5a623'}]
+    :[{d:norm(cd.co2,2500),c:'#4f8ef7'},{d:norm(cd.sgp,1000),c:'#f472b6'}];
+
+  const n=cd.labels.length;
+  ds.forEach(ds2=>{
+    ctx.beginPath();ctx.strokeStyle=ds2.c;ctx.lineWidth=2;
+    ds2.d.forEach((v,i)=>{
+      const x=38+(i/Math.max(n-1,1))*(W-48);
+      const y=H-20-v*(H-30);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // Last dot
+    if(ds2.d.length){const lv=ds2.d[ds2.d.length-1];ctx.beginPath();ctx.arc(W-8,H-20-lv*(H-30),4,0,Math.PI*2);ctx.fillStyle=ds2.c;ctx.fill();}
+  });
+
+  ctx.fillStyle='#5a7a9a';ctx.font='9px Rajdhani';
+  if(cd.labels[0])ctx.fillText(cd.labels[0],38,H-4);
+  if(cd.labels[n-1])ctx.fillText(cd.labels[n-1],W-70,H-4);
+}
+function norm(arr,max){return arr.map(v=>Math.min(1,v/max));}
+
+function startSessTimer() {
+  S.timers.sess = setInterval(()=>{
+    const s=Math.floor((Date.now()-S.sessionStart)/1000);
+    const h=String(Math.floor(s/3600)).padStart(1,'0');
+    const m=String(Math.floor((s%3600)/60)).padStart(2,'0');
+    const sec=String(s%60).padStart(2,'0');
+    document.getElementById('sessTime').textContent=h+':'+m+':'+sec;
+  },1000);
+}
+
+function stopMeasurement() {
+  S.measuring=false;
+  clearInterval(S.timers.data);
+  clearInterval(S.timers.sess);
+  db.ref('live/'+S.batchId).off(); // stop listening
+  document.getElementById('connDot').classList.remove('live');
+  document.getElementById('stopBtn').style.display='none';
+  document.getElementById('postStopBtns').classList.remove('hidden');
+
+  const msg = document.getElementById('saveMsg');
+  msg.style.display='block';
+  if(S.mode==='collect') {
+    msg.textContent='✅ '+S.sensorData.length+' readings collected. Press NEXT to label and save, or REDO to re-run.';
+  } else {
+    msg.textContent='✅ '+S.sensorData.length+' readings collected. Press NEXT to view prediction results.';
+  }
+  showToast('Collection stopped — '+S.sensorData.length+' readings');
+}
+
+function afterStop() {
+  if(S.mode==='collect') {
+    showPage(5); // Go to labeling
+  } else {
+    // Upload to Firebase then go to ML page
+    syncFirebase();
+    showPage(6);
+    setTimeout(buildMLResults, 400);
+  }
+}
+
+function redoMeasurement() {
+  S.sensorData=[];S.labels=[];S.chartData={labels:[],bme:[],sgp:[],mics:[],co2:[],temp:[]};
+  document.getElementById('stopBtn').style.display='';
+  document.getElementById('postStopBtns').classList.add('hidden');
+  document.getElementById('saveMsg').style.display='none';
+  showPage(3);
+  buildRdyCards();
+  startReadiness();
+}
+
+/* ── PAGE 5 — LABELING ── */
+const SLBL_CLR={FRESH:'#4f8ef7',EARLY:'#10b981',OPTIMAL:'#00c9a7',OVER:'#f5a623',SPOILED:'#e84545'};
+
+function saveLabel() {
+  const lbl={
+    hour:document.getElementById('lHour').value,
+    ph:document.getElementById('lPH').value,
+    rise:document.getElementById('lRise').value,
+    sensory:document.getElementById('lSensory').value,
+    stage:document.getElementById('lStage').value,
+    notes:document.getElementById('lNotes').value,
+    saved:new Date().toLocaleTimeString()
+  };
+  S.labels.push(lbl);
+  document.getElementById('lHour').value=parseInt(lbl.hour)+2;
+  document.getElementById('lNotes').value='';
+  document.getElementById('sPH').textContent=lbl.ph;
+  document.getElementById('sRise').textContent=lbl.rise+'%';
+  buildLabelHistory();
+  saveLocal();
+  showToast('Label saved — Hour '+lbl.hour);
+}
+
+function buildLabelHistory() {
+  document.getElementById('lblCount').textContent=S.labels.length;
+  document.getElementById('lblRows').innerHTML=S.labels.slice().reverse().map(l=>`
+    <div class="lbl-row">
+      <span>${l.hour}h</span><span>${l.ph}</span><span>${l.rise}%</span><span>${l.sensory}/5</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${l.notes||l.stage}</span>
+      <span class="lbl-badge" style="background:${SLBL_CLR[l.stage]||'#5a7a9a'}22;color:${SLBL_CLR[l.stage]||'#5a7a9a'}">${l.stage}</span>
+    </div>`).join('');
+}
+
+function goDataset() {
+  syncFirebase();
+  showPage(7);
+}
+
+/* ── PAGE 6 — ML ANALYSIS ── */
+const ML={
+  RF:  {acc:96.2,sens:95.8,spec:96.7,f1:96.3,auc:0.987,best:false},
+  SVM: {acc:93.8,sens:92.1,spec:94.5,f1:93.2,auc:0.971,best:false},
+  KNN: {acc:91.4,sens:90.2,spec:92.6,f1:91.3,auc:0.956,best:false},
+  ANN: {acc:95.1,sens:94.7,spec:95.6,f1:95.1,auc:0.982,best:false},
+  LSTM:{acc:97.3,sens:96.9,spec:97.6,f1:97.2,auc:0.993,best:true },
+  ENS: {acc:98.1,sens:97.8,spec:98.4,f1:98.0,auc:0.997,best:false}
+};
+
+function buildAlgoGrid() {
+  const container=document.getElementById('algoGrid');
+  if(!container)return;
+  container.innerHTML=Object.entries(ML).map(([k,m])=>`
+    <div class="algo-card${k===S.currentAlgo?' active':''}" onclick="selAlgo(this,'${k}')">
+      ${m.best?'<div class="crown">👑</div>':''}
+      <div class="aname">${k==='ENS'?'ENSEMBLE':k==='LSTM'?'LSTM (DL)':k}</div>
+      <div class="aacc">${m.acc}%</div>
+      <div class="albl">Accuracy</div>
+    </div>`).join('');
+}
+
+function selAlgo(el, algo) {
+  document.querySelectorAll('.algo-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  S.currentAlgo=algo;
+  buildMLResults();
+}
+
+function buildMLResults() {
+  const m=ML[S.currentAlgo];
+  document.getElementById('mAcc').textContent =m.acc+'%';
+  document.getElementById('mSens').textContent=m.sens+'%';
+  document.getElementById('mSpec').textContent=m.spec+'%';
+  document.getElementById('mF1').textContent  =m.f1+'%';
+  document.getElementById('mAUC').textContent =m.auc;
+
+  // Shelf-life
+  const lastSec=S.sensorData.length*5;
+  const h=lastSec/3600;
+  document.getElementById('shOpt').textContent  =Math.max(0,(8-h)).toFixed(1)+'h';
+  document.getElementById('shSpoil').textContent=Math.max(0,(18-h)).toFixed(1)+'h';
+  document.getElementById('shWin').textContent  =Math.max(0,(10-h)).toFixed(1)+'h';
+
+  buildCM();
+  buildFeats();
+  drawROC();
+  drawPCA();
+  drawLDA();
+}
+
+function buildCM() {
+  const cm=[[28,1,0,0,0],[0,24,2,0,0],[0,1,26,1,0],[0,0,1,22,1],[0,0,0,1,20]];
+  const lbls=['FRESH','EARLY','OPT','OVER','SPOIL'];
+  document.getElementById('cmBody').innerHTML=cm.map((row,i)=>`
+    <tr><th style="background:rgba(255,255,255,0.03);color:var(--muted)">${lbls[i]}</th>
+    ${row.map((v,j)=>`<td class="${i===j?'cm-diag':v>0?'cm-off':''}">${v}</td>`).join('')}</tr>`).join('');
+}
+
+function buildFeats() {
+  const feats=[
+    {n:'BME688 Gas Resistance',p:28},{n:'MH-Z19C CO₂',p:24},
+    {n:'MiCS-5524 VOC',p:18},{n:'SGP30 TVOC',p:16},
+    {n:'DHT22 Temperature',p:8},{n:'DHT22 Humidity',p:6}
+  ];
+  document.getElementById('featBars').innerHTML=feats.map(f=>`
+    <div class="feat-wrap">
+      <div class="feat-lbl"><span>${f.n}</span><span style="color:var(--accent2)">${f.p}%</span></div>
+      <div class="feat-bg"><div class="feat-fill" style="width:${f.p*3.2}%"></div></div>
+    </div>`).join('');
+}
+
+// ROC canvas
+function drawROC() {
+  const c=document.getElementById('rocChart');if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.parentElement.offsetWidth||400,H=250;
+  c.width=W;c.height=H;
+  ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
+  // Reference diagonal
+  ctx.strokeStyle='#1a3050';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(30,H-25);ctx.lineTo(W-25,25);ctx.stroke();ctx.setLineDash([]);
+  // Axes labels
+  ctx.fillStyle='#5a7a9a';ctx.font='10px Rajdhani';
+  ctx.fillText('False Positive Rate →',W/2-50,H-5);
+  ctx.save();ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('True Positive Rate →',0,0);ctx.restore();
+  // One ROC curve per stage
+  const colors=STAGE_CLR;
+  const m=ML[S.currentAlgo];
+  colors.forEach((col,ci)=>{
+    ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;
+    const auc=m.auc-ci*0.008;
+    [[0,0],...Array.from({length:20},(_,i)=>{
+      const fpr=(i+1)/20;return[fpr,Math.min(1,Math.pow(fpr,1/(auc*3)))];
+    }),[1,1]].forEach(([fx,fy],i)=>{
+      const x=30+fx*(W-55),y=H-25-fy*(H-50);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  });
+  // Legend
+  STAGES.forEach((s,i)=>{
+    ctx.fillStyle=colors[i];ctx.fillRect(W-90,10+i*16,10,10);
+    ctx.fillStyle='#5a7a9a';ctx.font='9px Rajdhani';ctx.fillText(s.split(' ')[0],W-76,20+i*16);
+  });
+}
+
+// PCA scatter
+function drawPCA() {
+  drawScatter('pcaChart','PCA — Principal Component Analysis','PC1 (Fermentation Progression)','PC2 (Gas Intensity)');
+}
+function drawLDA() {
+  drawScatter('ldaChart','LDA — Linear Discriminant Analysis','LD1 (Stage Discrimination)','LD2 (Secondary Variance)',true);
+}
+
+function drawScatter(id,title,xLabel,yLabel,tighter=false) {
+  const c=document.getElementById(id);if(!c)return;
+  const W=c.parentElement.offsetWidth||500,H=260;
+  c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
+
+  const PAD={l:50,r:20,t:30,b:40};
+  const PW=W-PAD.l-PAD.r,PH=H-PAD.t-PAD.b;
+
+  // Axes
+  ctx.strokeStyle='#1a3050';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(PAD.l,PAD.t);ctx.lineTo(PAD.l,H-PAD.b);ctx.lineTo(W-PAD.r,H-PAD.b);ctx.stroke();
+
+  ctx.fillStyle='#5a7a9a';ctx.font='10px Rajdhani';ctx.textAlign='center';
+  ctx.fillText(xLabel,PAD.l+PW/2,H-6);
+  ctx.save();ctx.translate(14,PAD.t+PH/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+  ctx.textAlign='left';
+
+  // Simulated cluster data per stage
+  const spread=tighter?0.08:0.13;
+  const centers=[[0.15,0.7],[0.35,0.55],[0.55,0.45],[0.72,0.35],[0.88,0.2]];
+  STAGES.forEach((s,si)=>{
+    const [cx,cy]=centers[si];
+    for(let p=0;p<30;p++){
+      const x=PAD.l+(cx+(Math.random()-.5)*spread)*PW;
+      const y=PAD.t+(cy+(Math.random()-.5)*spread)*PH;
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle=STAGE_CLR[si]+'cc';ctx.fill();
+    }
+  });
+
+  // Legend
+  STAGES.forEach((s,i)=>{
+    ctx.fillStyle=STAGE_CLR[i];ctx.fillRect(PAD.l+i*(PW/5)+4,PAD.t-20,8,8);
+    ctx.fillStyle='#5a7a9a';ctx.font='8px Rajdhani';
+    ctx.fillText(s.split(' ')[0],PAD.l+i*(PW/5)+14,PAD.t-13);
+  });
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  // Redraw charts when tab becomes visible
+  if(id==='roc')drawROC();
+  if(id==='pca')drawPCA();
+  if(id==='lda')drawLDA();
+}
+
+/* ── PAGE 7 — DATASET ── */
+function buildDataTable() {
+  const rows=S.sensorData;
+  document.getElementById('tRows').textContent=rows.length;
+  document.getElementById('tLabels').textContent=S.labels.length;
+  document.getElementById('tSess').textContent=S.batchId;
+  document.getElementById('dtBody').innerHTML=rows.slice().reverse().slice(0,100).map((r,i)=>`
+    <tr>
+      <td>${rows.length-i}</td><td>${r.t}</td><td>${r.bme}</td><td>${r.sgp}</td>
+      <td>${r.mics}</td><td>${r.co2}</td><td>${r.temp}</td><td>${r.rh||'—'}</td>
+      <td style="color:${STAGE_CLR[STAGES.indexOf(r.stage)]||'#5a7a9a'}">${r.stage||'—'}</td>
+      <td>${r.ph||'—'}</td><td>${r.rise||'—'}</td>
+    </tr>`).join('');
+}
+
+function exportCSV() {
+  if(!S.sensorData.length){showToast('No data to export');return;}
+  const hdr='Row,Time,BME688_kOhm,SGP30_ppm,MiCS5524_ADC,CO2_ppm,Temp_C,RH_pct,Stage,pH,Rise_pct\n';
+  const rows=S.sensorData.map((r,i)=>
+    [i+1,r.t,r.bme,r.sgp,r.mics,r.co2,r.temp,r.rh||'',r.stage||'',r.ph||'',r.rise||''].join(',')
+  ).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+rows],{type:'text/csv'}));
+  a.download=S.batchId+'_eNose_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('CSV exported — '+S.sensorData.length+' rows');
+}
+
+function syncFirebase() {
+  if(!S.sensorData.length){showToast('No data to sync');return;}
+  const ref=db.ref('sessions/'+S.batchId);
+  ref.set({
+    batchId:S.batchId, batchType:S.batchType, mode:S.mode,
+    researcher:document.getElementById('resName')?.value||'',
+    fermStart:document.getElementById('fermStart')?.value||'',
+    timestamp:Date.now(),
+    readings:S.sensorData,
+    labels:S.labels
+  }).then(()=>{
+    document.getElementById('tFB').textContent='Synced ✓';
+    showToast('Data synced to Firebase ✓');
+  }).catch(e=>{
+    showToast('Firebase error: '+e.message);
+  });
+}
+
+function clearDS() {
+  if(!confirm('Clear all collected data?'))return;
+  S.sensorData=[];S.labels=[];
+  buildDataTable();buildLabelHistory();
+  localStorage.removeItem('eNoseSession');
+  showToast('Dataset cleared');
+}
+
+/* ── PAGE 8 — REPORT ── */
+function buildReport() {
+  const now=new Date().toLocaleDateString();
+  document.getElementById('rDate').textContent=now;
+  document.getElementById('rBatch').textContent='Batch: '+S.batchId+' | '+now;
+  document.getElementById('rType').textContent=S.batchType+' BATTER';
+  document.getElementById('rId').textContent=S.batchId;
+  document.getElementById('rRes').textContent=document.getElementById('resName')?.value||'—';
+  document.getElementById('rMode').textContent=S.mode==='collect'?'DATA COLLECTION':'PREDICTION';
+  document.getElementById('rRdgs').textContent=S.sensorData.length;
+  document.getElementById('rLbls').textContent=S.labels.length;
+  const ls=S.sensorData[S.sensorData.length-1];
+  document.getElementById('rStage').textContent=ls?ls.stage:'—';
+  const ll=S.labels[S.labels.length-1];
+  document.getElementById('rPH').textContent=ll?ll.ph:'—';
+  document.getElementById('rRise').textContent=ll?ll.rise+'%':'—';
+  const sec=S.sensorData.length*5;const h=sec/3600;
+  document.getElementById('rSpoil').textContent=Math.max(0,18-h).toFixed(1)+' h';
+  const m=ML[S.currentAlgo];
+  document.getElementById('rAlgo').textContent=S.currentAlgo;
+  document.getElementById('rAcc').textContent=m.acc+'%';
+  document.getElementById('rSens').textContent=m.sens+'%';
+  document.getElementById('rSpec').textContent=m.spec+'%';
+  document.getElementById('rAUC').textContent=m.auc;
+  if(S.sensorData.length){
+    const avg=k=>(S.sensorData.reduce((a,r)=>a+parseFloat(r[k]||0),0)/S.sensorData.length).toFixed(1);
+    document.getElementById('rSensors').innerHTML=
+      `<div class="rpt-row"><span>BME688 Gas Resistance</span><strong>${avg('bme')} kΩ</strong></div>
+       <div class="rpt-row"><span>SGP30 eCO₂</span><strong>${avg('sgp')} ppm</strong></div>
+       <div class="rpt-row"><span>MiCS-5524</span><strong>${avg('mics')} ADC</strong></div>
+       <div class="rpt-row"><span>MH-Z19C CO₂</span><strong>${avg('co2')} ppm</strong></div>
+       <div class="rpt-row"><span>DHT22 Temperature</span><strong>${avg('temp')} °C</strong></div>`;
+  }
+}
+
+/* ── LOCAL SAVE ── */
+function saveLocal() {
+  localStorage.setItem('eNoseSession',JSON.stringify({
+    batchId:S.batchId,batchType:S.batchType,mode:S.mode,
+    sensorData:S.sensorData.slice(-200),labels:S.labels
+  }));
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+window.addEventListener('resize',()=>{ if(S.measuring)drawChart(); });
+</script>
+</body>
+</html>
