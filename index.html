@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eNose — beverage spoilage monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#07111c; --card:#122433; --line:#294056; --text:#e8f2fb; --muted:#9bb3c9; --accent:#1ed4b3; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:"Source Sans 3", sans-serif; line-height:1.55; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+.banner { background:#3d2e08; color:#ffe7a3; padding:10px 16px; text-align:center; font-size:14px; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height:1.1; margin: 12px 0; }
+h1 span { color: var(--accent); }
+.kicker { letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-size: 13px; font-weight: 700; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 22px; }
+a.card { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+a.card:hover { border-color: var(--accent); }
+a.card strong { display:block; font-size:18px; margin-bottom:6px; }
+.muted { color: var(--muted); }
+.note { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #0e1b2c; }
+footer { margin-top: 28px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="banner">Study dashboard and model numbers on this site are simulated data. Real headspace collection is pending.</div>
+<div class="wrap">
+  <div class="kicker">Acharya N.G. Ranga Agricultural University · Bapatla</div>
+  <h1>e<span>Nose</span></h1>
+  <p>A low-cost electronic nose for beverage spoilage. An ESP32 reads a small gas-sensor board at the headspace of tender coconut water, or sugarcane juice, and the record is used to separate freshness classes and to estimate hours left before the drink is spoiled.</p>
+  <p class="muted">Dr. Y. Dileepsean, PhD Processing and Food Engineering. The two collection screens below are the tools already used with the student group. The study dashboard is the new walk-through of the protocol and of the simulated model report.</p>
+  <div class="grid">
+    <a class="card" href="dashboard/">
+      <strong>Study dashboard</strong>
+      <span class="muted">Six-step protocol, dataset explorer, and the model report. Every curve is labelled simulated.</span>
+    </a>
+    <a class="card" href="eNose_v4_final.html">
+      <strong>Collection app</strong>
+      <span class="muted">Guided collection and prediction screens. This file is unchanged. Without a board, the page draws its own stand-in trace.</span>
+    </a>
+    <a class="card" href="eNose_Firebase_GUI.html">
+      <strong>Earlier Firebase GUI</strong>
+      <span class="muted">The previous collection screen, also unchanged, writing to the same Firebase project.</span>
+    </a>
+  </div>
+  <div class="note">
+    <strong>About the 96.7% figure</strong>
+    <p>The collection pages hardcode a Random Forest accuracy of 96.2% and a specificity of 96.7%. There is no dataset in the original repository that produces those percentages. The model section of this project is computed on simulated rows and is labelled as such. Details, the sensor table, and the architecture diagram are in the repository README.</p>
+    <p><a href="https://github.com/dileepsean/enose-batter">github.com/dileepsean/enose-batter</a></p>
+  </div>
+  <footer>Department of Food Process Engineering, Dr. NTR College of Food Science and Technology, Bapatla.</footer>
+</div>
+</body>
+</html>

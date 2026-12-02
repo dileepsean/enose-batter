@@ -1,0 +1,43 @@
+{
+  "data_source": "synthetic",
+  "not_laboratory_measurements": true,
+  "simulation_version": "synthetic-v1",
+  "seed": 42,
+  "formula": "FI = 0.40*ph_score + 0.30*brix_score + 0.30*sensory_score",
+  "classes": {
+    "Fresh": "75-100",
+    "Mild": "50-74",
+    "Moderate": "25-49",
+    "Spoiled": "0-24"
+  },
+  "protocol_hours": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    24
+  ],
+  "sample_volume_ml": 200,
+  "container_volume_ml": 1500,
+  "equilibration_min": 15,
+  "replicates_per_batch": 3,
+  "n_coconut_batches": 40,
+  "n_sugarcane_batches": 24,
+  "n_rows": 1152,
+  "mics5524": "Simulated values are the response expected from a working MiCS-5524. The ESP32 on the MB-102 currently reads 0 on GPIO32.",
+  "roadmap_not_generated": [
+    "idli_dosa_batter",
+    "palmyrah_neera"
+  ],
+  "class_counts": {
+    "coconut_water|Fresh": 286,
+    "coconut_water|Mild": 208,
+    "coconut_water|Moderate": 103,
+    "coconut_water|Spoiled": 123,
+    "sugarcane_juice|Fresh": 137,
+    "sugarcane_juice|Mild": 95,
+    "sugarcane_juice|Moderate": 100,
+    "sugarcane_juice|Spoiled": 100
+  }
+}

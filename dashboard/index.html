@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eNose study dashboard — simulated data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07111c;
+  --panel: #0e1b2c;
+  --card: #132536;
+  --line: #24384e;
+  --text: #e7f1fb;
+  --muted: #9bb3c9;
+  --accent: #1ed4b3;
+  --blue: #7eb0ff;
+  --gold: #f0b429;
+  --danger: #f07178;
+  --ok: #1ed4b3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+.banner {
+  background: #3d2e08;
+  color: #ffe7a3;
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; letter-spacing: 0.04em; }
+.brand span { color: var(--accent); }
+.links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.tabs { display: flex; gap: 8px; padding: 14px 22px 0; flex-wrap: wrap; }
+.tabs button, .steps button, .choice, .btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.tabs button.active, .steps button.active { border-color: var(--accent); color: var(--accent); }
+main { padding: 18px 22px 48px; max-width: 1180px; margin: 0 auto; }
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.steps { display: flex; flex-direction: column; gap: 8px; }
+.steps button { text-align: left; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+select, input[type="number"], input[type="search"] {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.sensors, .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.sensor, .metric {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+.sensor b, .metric b { display: block; font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 500; }
+.fault { color: var(--gold); font-size: 12px; }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { height: 8px; background: #1c3046; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.formula {
+  font-family: "IBM Plex Mono", monospace;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.pill { display: inline-block; border-radius: 99px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: rgba(255,255,255,0.03); }
+canvas { width: 100%; height: 280px; background: var(--bg); border-radius: 10px; }
+.hidden { display: none; }
+.two { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+@media (max-width: 860px) {
+  .layout, .two { grid-template-columns: 1fr; }
+  .steps { flex-direction: row; overflow-x: auto; }
+  .steps button { white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">SIMULATED DATA. Loading the result bundle…</div>
+<header>
+  <div>
+    <div class="brand">e<span>Nose</span> study dashboard</div>
+    <div class="muted">Coconut water and sugarcane juice headspace playback</div>
+  </div>
+  <nav class="links">
+    <a href="../index.html">Home</a>
+    <a href="../eNose_v4_final.html">Collection app</a>
+    <a href="../eNose_Firebase_GUI.html">Earlier GUI</a>
+    <a href="https://github.com/dileepsean/enose-batter">README</a>
+  </nav>
+</header>
+<div class="tabs" role="tablist">
+  <button id="tab-live" class="active" type="button">Live</button>
+  <button id="tab-data" type="button">Dataset explorer</button>
+  <button id="tab-ml" type="button">ML results</button>
+</div>
+<main>
+  <section id="panel-live">
+    <div class="layout">
+      <div class="card">
+        <h2>Six-step protocol</h2>
+        <div class="steps" id="steps"></div>
+        <p class="muted" style="margin-top:12px">Playback is sped up. On the bench the gaps are hours, and step 5 is a real wait.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="row">
+            <label>Substrate
+              <select id="substrate"></select>
+            </label>
+            <label>Batch
+              <select id="batch"></select>
+            </label>
+            <label>Replicate
+              <select id="replicate"></select>
+            </label>
+            <label>Hour
+              <select id="hour"></select>
+            </label>
+            <button class="btn" id="play" type="button">Play this replicate</button>
+            <button class="btn" id="stop" type="button">Stop</button>
+          </div>
+        </div>
+        <div class="card" id="step-body"></div>
+        <div class="card">
+          <h2>Sensor fingerprint <span class="pill">simulated row</span></h2>
+          <div class="sensors" id="sensors"></div>
+          <canvas id="session-chart" height="280" style="margin-top:12px"></canvas>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h2>Random Forest <span class="pill">trained on simulated data</span></h2>
+            <p class="muted">Cross-validated prediction for this row. The model did not see this batch in the fold that scored it. This is not a laboratory result.</p>
+            <div id="prediction"></div>
+          </div>
+          <div class="card">
+            <h2>Freshness Index</h2>
+            <p class="muted">Ground-truth formula. The boxes start filled with the simulated sheet. Typing new numbers recomputes the index. It does not change the sensor model.</p>
+            <div class="formula">FI = 0.40 × pH score + 0.30 × Brix score + 0.30 × sensory score</div>
+            <div id="fi-readout" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-data" class="hidden">
+    <div class="card">
+      <h1>Dataset explorer</h1>
+      <p class="muted">Every row was written by <code>data/generate_synthetic_dataset.py</code>. Real collection is pending.</p>
+      <div class="row">
+        <label>Substrate
+          <select id="data-substrate"></select>
+        </label>
+        <label>Class
+          <select id="data-class"></select>
+        </label>
+        <label>Hour
+          <select id="data-hour"></select>
+        </label>
+        <label>Batch contains
+          <input id="data-search" type="search" placeholder="CW-001">
+        </label>
+      </div>
+      <p id="data-count" class="muted"></p>
+    </div>
+    <div class="card">
+      <h2>MQ-3 versus MQ-135, coloured by Freshness Index class</h2>
+      <canvas id="scatter" height="280"></canvas>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Batch</th><th>Rep</th><th>Hour</th><th>Class</th><th>FI</th>
+            <th>pH</th><th>Brix</th><th>Sensory</th><th>MQ-3 / base</th><th>Predicted</th>
+          </tr>
+        </thead>
+        <tbody id="data-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-ml" class="hidden">
+    <div class="card">
+      <h1>Model report</h1>
+      <p id="ml-scope" class="muted"></p>
+      <div class="metrics" id="headline"></div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table id="model-table"></table>
+    </div>
+    <div class="card">
+      <div class="row" id="model-picker"></div>
+      <h2 id="cm-title" style="margin-top:12px">Confusion matrix</h2>
+      <div style="overflow-x:auto"><table id="cm-table"></table></div>
+      <h2 style="margin-top:16px">Random Forest, one-versus-rest ROC</h2>
+      <canvas id="roc" height="280"></canvas>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Where the forest is wrong</h2>
+        <canvas id="hour-chart" height="240"></canvas>
+        <p id="border-note" class="muted"></p>
+      </div>
+      <div class="card">
+        <h2>Permutation importance</h2>
+        <div id="importance"></div>
+        <p class="muted">One column is shuffled on the held-out batches. The MQ-3 / MQ-135 ratio carries most of the drop because the other gas channels move with it. A near-zero bar means the forest did not need that column once the ratio was present. MICS-5524 is in that group on this simulator, which matches the check that removes it.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Shelf life, coconut water</h2>
+      <p class="muted">Target: hours until the noise-free Freshness Index of that batch falls below 25. Same sensor features. Same batch hold-out.</p>
+      <div id="regression"></div>
+    </div>
+  </section>
+</main>
+<script src="bundle.js"></script>
+<script>
+const STEPS = [
+  ["1. Warm-up", "The firmware waits 3 minutes for the MQ heaters and at least 15 seconds for the SGP30 before a baseline is allowed. Datasheet burn-in for the MQ sensors is much longer. This playback does not wait that long."],
+  ["2. Baseline", "Room air, no sample under the board. Later gas readings are divided by this baseline. The numbers below are already those ratios for the selected row."],
+  ["3. Session setup", "Fresh tender coconut, or sugarcane juice. 200 mL in a 1.5 L container. 15 minutes of equilibration before the settled reading. Three replicate containers. Clock times 0, 2, 4, 6, 8 and 24 hours."],
+  ["4. Container reading", "The board sits at that container's headspace. One settled reading is kept after three samples agree within 3 percent. Nothing on the board switches containers."],
+  ["5. Purge timer", "This step is only a wait between readings. Leave the sensors in room air until the timer ends, then carry the board to the next container and take the next reading."],
+  ["6. Ground truth", "pH, Brix and a sensory score from 1 to 9. The Freshness Index is the label. Fresh 75–100, Mild 50–74, Moderate 25–49, Spoiled 0–24."]
+];
+
+const state = {
+  tab: "live",
+  step: 1,
+  substrate: "coconut_water",
+  batch: null,
+  replicate: 1,
+  hour: 0,
+  playToken: 0,
+  model: "random_forest",
+  filterClass: "all",
+  filterHour: "all",
+  search: "",
+  waitHandle: null
+};
+
+function bundle() {
+  return window.ENOSE_BUNDLE;
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function pct(value) {
+  return (100 * value).toFixed(1) + "%";
+}
+
+function rows() {
+  return bundle().rows;
+}
+
+function substrateRows() {
+  return rows().filter((row) => row.substrate === state.substrate);
+}
+
+function batches() {
+  return [...new Set(substrateRows().map((row) => row.batch_id))];
+}
+
+function current() {
+  return substrateRows().find((row) =>
+    row.batch_id === state.batch &&
+    Number(row.replicate) === Number(state.replicate) &&
+    Number(row.time_h) === Number(state.hour)
+  );
+}
+
+function fiClass(fi) {
+  if (fi >= 75) return "Fresh";
+  if (fi >= 50) return "Mild";
+  if (fi >= 25) return "Moderate";
+  return "Spoiled";
+}
+
+function scorePh(ph) { return Math.min(100, Math.max(0, (ph - 3.6) / (5.6 - 3.6) * 100)); }
+function scoreBrix(brix, initial) {
+  if (!initial) return 0;
+  return Math.min(100, Math.max(0, (brix / initial - 0.55) / 0.45 * 100));
+}
+function scoreSensory(sensory) { return (sensory - 1) / 8 * 100; }
+
+function fillSelect(select, options, value) {
+  select.innerHTML = options.map((option) => {
+    const selected = String(option.value) === String(value) ? " selected" : "";
+    return `<option value="${esc(option.value)}"${selected}>${esc(option.label)}</option>`;
+  }).join("");
+}
+
+function renderChrome() {
+  document.getElementById("banner").textContent = bundle().disclaimer;
+  document.querySelectorAll(".tabs button").forEach((button) => {
+    button.classList.toggle("active", button.id === "tab-" + state.tab);
+  });
+  document.getElementById("panel-live").classList.toggle("hidden", state.tab !== "live");
+  document.getElementById("panel-data").classList.toggle("hidden", state.tab !== "data");
+  document.getElementById("panel-ml").classList.toggle("hidden", state.tab !== "ml");
+}
+
+function renderSteps() {
+  document.getElementById("steps").innerHTML = STEPS.map((step, index) => {
+    const n = index + 1;
+    return `<button type="button" class="${n === state.step ? "active" : ""}" data-step="${n}">${esc(step[0])}</button>`;
+  }).join("");
+}
+
+function renderSelectors() {
+  fillSelect(document.getElementById("substrate"), [
+    { value: "coconut_water", label: "Coconut water" },
+    { value: "sugarcane_juice", label: "Sugarcane juice" }
+  ], state.substrate);
+  fillSelect(document.getElementById("batch"), batches().map((id) => ({ value: id, label: id })), state.batch);
+  fillSelect(document.getElementById("replicate"), [1, 2, 3].map((n) => ({ value: n, label: "Container " + n })), state.replicate);
+  fillSelect(document.getElementById("hour"), [0, 2, 4, 6, 8, 24].map((n) => ({ value: n, label: "T" + n })), state.hour);
+}
+
+function sensorCard(name, value, note) {
+  return `<div class="sensor"><div class="muted">${esc(name)}</div><b>${esc(value)}</b>${note ? `<div class="fault">${esc(note)}</div>` : ""}</div>`;
+}
+
+function renderSensors(row) {
+  if (!row) {
+    document.getElementById("sensors").innerHTML = "<p>No simulated row for this selection.</p>";
+    return;
+  }
+  document.getElementById("sensors").innerHTML = [
+    sensorCard("SGP30 TVOC", Math.round(row.sgp30_tvoc_ppb) + " ppb", "norm " + Number(row.sgp30_tvoc_norm).toFixed(2)),
+    sensorCard("SGP30 eCO₂", Math.round(row.sgp30_eco2_ppm) + " ppm", "equivalent, not NDIR"),
+    sensorCard("BME688 gas", (row.bme688_gas_ohm / 1000).toFixed(1) + " kΩ", "norm " + Number(row.bme688_gas_norm).toFixed(2)),
+    sensorCard("BME688 T / RH", row.bme688_temp_c.toFixed(1) + " °C", row.bme688_rh_pct.toFixed(0) + " %RH"),
+    sensorCard("MQ-135", row.mq135_adc + " ADC", "norm " + Number(row.mq135_norm).toFixed(2)),
+    sensorCard("MQ-3", row.mq3_adc + " ADC", "norm " + Number(row.mq3_norm).toFixed(2)),
+    sensorCard("MiCS-5524", row.mics5524_adc + " ADC", "Modelled here. The bench pin reads 0.")
+  ].join("");
+}
+
+function renderPrediction(row) {
+  const host = document.getElementById("prediction");
+  if (!row) { host.innerHTML = ""; return; }
+  const names = bundle().classes;
+  const probs = names.map((name) => Number(row["rf_proba_" + name]) || 0);
+  const hours = row.rf_hours_to_spoilage;
+  host.innerHTML = `
+    <div style="font-size:28px;font-weight:700">${esc(row.rf_predicted_class)}</div>
+    <div class="muted">Sheet label on this simulated row: ${esc(row.freshness_class)} · FI ${Number(row.freshness_index).toFixed(1)}</div>
+    <div class="bars" style="margin-top:10px">
+      ${names.map((name, i) => `<div>${esc(name)} ${pct(probs[i])}<div class="bar"><span style="width:${probs[i] * 100}%"></span></div></div>`).join("")}
+    </div>
+    <p class="muted">${hours == null ? "Shelf-life hours are published for the coconut-water forest." : "Simulated hours until Spoiled: sheet " + Number(row.hours_to_spoilage).toFixed(1) + " h, forest " + Number(hours).toFixed(1) + " h."}</p>`;
+}
+
+function renderStep(row) {
+  const body = document.getElementById("step-body");
+  const text = STEPS[state.step - 1][1];
+  let extra = "";
+  if (state.step === 3 && row) {
+    extra = `<div class="metrics" style="margin-top:10px">
+      ${sensorCard("Volume", row.sample_volume_ml + " mL")}
+      ${sensorCard("Container", (row.container_volume_ml / 1000).toFixed(1) + " L")}
+      ${sensorCard("Equilibration", row.equilibration_min + " min")}
+      ${sensorCard("Window", row.time_window)}
+    </div>`;
+  }
+  if (state.step === 5) {
+    extra = `<div class="row" style="margin-top:10px">
+      <button class="btn" type="button" id="wait-30">30 s</button>
+      <button class="btn" type="button" id="wait-60">60 s</button>
+      <button class="btn" type="button" id="wait-180">3 min</button>
+      <b id="wait-readout">Timer idle</b>
+    </div>`;
+  }
+  if (state.step === 6 && row) {
+    extra = `<div class="row" style="margin-top:10px">
+      <label>pH <input id="gt-ph" type="number" step="0.01" value="${row.ph}"></label>
+      <label>Brix now <input id="gt-brix" type="number" step="0.01" value="${row.brix}"></label>
+      <label>Brix at fill <input id="gt-brix0" type="number" step="0.01" value="${row.brix_initial}"></label>
+      <label>Sensory 1–9 <input id="gt-sensory" type="number" min="1" max="9" step="1" value="${row.sensory_1to9}"></label>
+    </div>
+    <div id="gt-fi" style="margin-top:10px"></div>`;
+  }
+  body.innerHTML = `<h2>${esc(STEPS[state.step - 1][0])}</h2><p>${esc(text)}</p>${extra}`;
+  if (state.step === 6 && row) updateGroundTruth();
+}
+
+function updateGroundTruth() {
+  const ph = Number(document.getElementById("gt-ph").value);
+  const brix = Number(document.getElementById("gt-brix").value);
+  const brix0 = Number(document.getElementById("gt-brix0").value);
+  const sensory = Number(document.getElementById("gt-sensory").value);
+  const phS = scorePh(ph);
+  const brixS = scoreBrix(brix, brix0);
+  const senS = scoreSensory(sensory);
+  const fi = 0.40 * phS + 0.30 * brixS + 0.30 * senS;
+  document.getElementById("gt-fi").innerHTML =
+    `<div style="font-size:28px;font-weight:700">${fi.toFixed(1)} · ${fiClass(fi)}</div>
+     <div class="muted">pH score ${phS.toFixed(0)} · Brix score ${brixS.toFixed(0)} · sensory score ${senS.toFixed(0)}. pH score is 0 at pH 3.6 and 100 at pH 5.6. Brix score is 0 when 55% of the fill Brix remains.</div>`;
+  document.getElementById("fi-readout").innerHTML = document.getElementById("gt-fi").innerHTML;
+}
+
+function seriesForCurrent() {
+  return substrateRows()
+    .filter((row) => row.batch_id === state.batch && Number(row.replicate) === Number(state.replicate))
+    .sort((a, b) => a.time_h - b.time_h);
+}
+
+function drawSession() {
+  const canvas = document.getElementById("session-chart");
+  const points = seriesForCurrent();
+  drawLines(canvas, points.map((row) => row.time_h), [
+    { name: "MQ-3 / baseline", color: "#7eb0ff", values: points.map((row) => row.mq3_norm) },
+    { name: "MQ-135 / baseline", color: "#f0b429", values: points.map((row) => row.mq135_norm) },
+    { name: "TVOC / baseline ÷ 10", color: "#1ed4b3", values: points.map((row) => row.sgp30_tvoc_norm / 10) }
+  ], "Hours", "Ratio");
+}
+
+function drawLines(canvas, xs, series, xLabel, yLabel) {
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth || 640;
+  const height = canvas.clientHeight || 280;
+  canvas.width = width * devicePixelRatio;
+  canvas.height = height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#07111c";
+  ctx.fillRect(0, 0, width, height);
+  const pad = { l: 46, r: 12, t: 22, b: 46 };
+  const all = series.flatMap((item) => item.values);
+  const min = Math.min(...all, 0);
+  const max = Math.max(...all, 1);
+  const xOf = (x) => pad.l + (x / 24) * (width - pad.l - pad.r);
+  const yOf = (y) => pad.t + (1 - (y - min) / (max - min || 1)) * (height - pad.t - pad.b);
+  ctx.strokeStyle = "#24384e";
+  ctx.strokeRect(pad.l, pad.t, width - pad.l - pad.r, height - pad.t - pad.b);
+  ctx.fillStyle = "#9bb3c9";
+  ctx.font = "12px Source Sans 3, sans-serif";
+  ctx.fillText(yLabel, 4, 14);
+  ctx.fillText(xLabel, pad.l, height - 6);
+  series.forEach((item) => {
+    ctx.beginPath();
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 2;
+    item.values.forEach((value, index) => {
+      const x = xOf(xs[index]);
+      const y = yOf(value);
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+  series.forEach((item, index) => {
+    ctx.fillStyle = item.color;
+    const labelX = pad.l + (index % 3) * 180;
+    ctx.fillText(item.name, labelX, height - 22);
+  });
+}
+
+function filteredData() {
+  return rows().filter((row) => {
+    if (row.substrate !== document.getElementById("data-substrate").value) return false;
+    if (state.filterClass !== "all" && row.freshness_class !== state.filterClass) return false;
+    if (state.filterHour !== "all" && Number(row.time_h) !== Number(state.filterHour)) return false;
+    if (state.search && !row.batch_id.toLowerCase().includes(state.search.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderData() {
+  const subset = filteredData();
+  document.getElementById("data-count").textContent =
+    subset.length + " simulated rows match. The table shows the first 80. Click a row to open it on the Live tab.";
+  document.getElementById("data-body").innerHTML = subset.slice(0, 80).map((row, index) => `
+    <tr class="clickable" data-i="${index}">
+      <td>${esc(row.batch_id)}</td>
+      <td>${row.replicate}</td>
+      <td>${row.time_h}</td>
+      <td>${esc(row.freshness_class)}</td>
+      <td>${Number(row.freshness_index).toFixed(1)}</td>
+      <td>${row.ph}</td>
+      <td>${row.brix}</td>
+      <td>${row.sensory_1to9}</td>
+      <td>${Number(row.mq3_norm).toFixed(2)}</td>
+      <td>${esc(row.rf_predicted_class)}</td>
+    </tr>`).join("");
+  document.getElementById("data-body")._subset = subset;
+  drawScatter(subset);
+}
+
+function drawScatter(subset) {
+  const canvas = document.getElementById("scatter");
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth || 640;
+  const height = canvas.clientHeight || 280;
+  if (!subset.length) {
+    canvas.width = width;
+    canvas.height = height;
+    return;
+  }
+  canvas.width = width * devicePixelRatio;
+  canvas.height = height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = "#07111c";
+  ctx.fillRect(0, 0, width, height);
+  const pad = { l: 48, r: 16, t: 16, b: 32 };
+  const xs = subset.map((row) => row.mq3_norm);
+  const ys = subset.map((row) => row.mq135_norm);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const xOf = (x) => pad.l + (x - minX) / (maxX - minX || 1) * (width - pad.l - pad.r);
+  const yOf = (y) => pad.t + (1 - (y - minY) / (maxY - minY || 1)) * (height - pad.t - pad.b);
+  const colors = { Fresh: "#1ed4b3", Mild: "#7eb0ff", Moderate: "#f0b429", Spoiled: "#f07178" };
+  subset.forEach((row) => {
+    ctx.fillStyle = colors[row.freshness_class] || "#fff";
+    ctx.beginPath();
+    ctx.arc(xOf(row.mq3_norm), yOf(row.mq135_norm), 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = "#9bb3c9";
+  ctx.font = "12px Source Sans 3, sans-serif";
+  ctx.fillText("MQ-3 / baseline", width / 2 - 40, height - 8);
+  ctx.fillText("MQ-135 / baseline", 8, 14);
+  bundle().classes.forEach((name, index) => {
+    ctx.fillStyle = colors[name];
+    ctx.fillRect(pad.l + index * 90, 8, 10, 10);
+    ctx.fillText(name, pad.l + index * 90 + 14, 18);
+  });
+}
+
+function renderMl() {
+  const data = bundle();
+  const models = data.primary.models;
+  document.getElementById("ml-scope").textContent =
+    data.disclaimer + " " + data.primary_scope + ". Validation: " + data.validation + ".";
+  const forest = models.random_forest;
+  const bestName = Object.entries(models).sort((a, b) => b[1].macro_f1 - a[1].macro_f1)[0][0];
+  document.getElementById("headline").innerHTML = [
+    ["Highest macro F1", bestName.replaceAll("_", " ") + " " + pct(models[bestName].macro_f1)],
+    ["Random Forest accuracy", pct(forest.accuracy)],
+    ["Random Forest macro F1", pct(forest.macro_f1)],
+    ["Majority baseline", pct(models.majority_baseline.accuracy)]
+  ].map(([k, v]) => `<div class="metric"><div class="muted">${esc(k)}</div><b>${esc(v)}</b></div>`).join("");
+
+  const names = Object.keys(models);
+  document.getElementById("model-table").innerHTML = `
+    <thead><tr><th>Model</th><th>Accuracy</th><th>Balanced accuracy</th><th>Macro F1</th><th>Macro AUC</th></tr></thead>
+    <tbody>${names.map((name) => {
+      const model = models[name];
+      return `<tr><td>${esc(name.replaceAll("_", " "))}</td><td>${pct(model.accuracy)}</td><td>${pct(model.balanced_accuracy)}</td><td>${pct(model.macro_f1)}</td><td>${model.macro_auc_ovr.toFixed(3)}</td></tr>`;
+    }).join("")}</tbody>`;
+
+  document.getElementById("model-picker").innerHTML = names.map((name) =>
+    `<button type="button" class="choice ${name === state.model ? "active" : ""}" data-model="${name}">${esc(name.replaceAll("_", " "))}</button>`
+  ).join("");
+  renderConfusion();
+  drawRoc();
+  drawHourBars();
+  const border = data.primary.borderline_window;
+  const noMics = data.without_mics_random_forest;
+  const leak = data.elapsed_time_leak_random_forest;
+  document.getElementById("border-note").textContent =
+    `4 h and 6 h together: accuracy ${pct(border.accuracy)} on ${border.n} rows. Outside that window: ${pct(border.outside_accuracy)}. ` +
+    `Hour 8, the unsafe point, is the single hardest hour on the chart. ` +
+    `Removing MICS-5524 changes Random Forest accuracy to ${pct(noMics.accuracy)} and macro F1 to ${pct(noMics.macro_f1)}. ` +
+    `Giving the forest the clock as well lifts macro F1 to ${pct(leak.macro_f1)}. That higher figure is an inflated check, not a result. ` +
+    `Sugarcane juice Random Forest accuracy is ${pct(data.sugarcane_random_forest.accuracy)}.`;
+  const reg = data.shelf_life_regression;
+  document.getElementById("regression").innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="muted">Forest MAE</div><b>${reg.random_forest.mae_hours.toFixed(2)} h</b></div>
+      <div class="metric"><div class="muted">Forest RMSE</div><b>${reg.random_forest.rmse_hours.toFixed(2)} h</b></div>
+      <div class="metric"><div class="muted">Forest R²</div><b>${reg.random_forest.r2.toFixed(2)}</b></div>
+      <div class="metric"><div class="muted">Ridge MAE</div><b>${reg.ridge.mae_hours.toFixed(2)} h</b></div>
+      <div class="metric"><div class="muted">Mean baseline MAE</div><b>${reg.mean_baseline.mae_hours.toFixed(2)} h</b></div>
+    </div>`;
+  const maxDrop = Math.max(...data.primary.permutation_importance.map((item) => Math.abs(item.mean_f1_drop)), 0.01);
+  document.getElementById("importance").innerHTML = data.primary.permutation_importance.map((item) => `
+    <div style="margin-bottom:8px">
+      <div class="muted">${esc(item.feature)} · ${item.mean_f1_drop.toFixed(3)}</div>
+      <div class="bar"><span style="width:${Math.max(0, item.mean_f1_drop) / maxDrop * 100}%"></span></div>
+    </div>`).join("");
+}
+
+function renderConfusion() {
+  const model = bundle().primary.models[state.model];
+  const labels = bundle().classes;
+  document.getElementById("cm-title").textContent = "Confusion matrix — " + state.model.replaceAll("_", " ") + " (simulated coconut water)";
+  let html = "<thead><tr><th>Label \\ predicted</th>" + labels.map((label) => `<th>${label}</th>`).join("") + "</tr></thead><tbody>";
+  model.confusion_matrix.forEach((row, i) => {
+    html += `<tr><th>${labels[i]}</th>` + row.map((value) => `<td>${value}</td>`).join("") + "</tr>";
+  });
+  html += "</tbody>";
+  document.getElementById("cm-table").innerHTML = html;
+}
+
+function drawRoc() {
+  const canvas = document.getElementById("roc");
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth || 640;
+  const height = canvas.clientHeight || 280;
+  canvas.width = width * devicePixelRatio;
+  canvas.height = height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = "#07111c";
+  ctx.fillRect(0, 0, width, height);
+  const pad = { l: 48, r: 16, t: 16, b: 32 };
+  const plotW = width - pad.l - pad.r;
+  const plotH = height - pad.t - pad.b;
+  ctx.strokeStyle = "#9bb3c9";
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t + plotH);
+  ctx.lineTo(pad.l + plotW, pad.t);
+  ctx.stroke();
+  const colors = { Fresh: "#1ed4b3", Mild: "#7eb0ff", Moderate: "#f0b429", Spoiled: "#f07178" };
+  const roc = bundle().primary.models.random_forest.roc;
+  bundle().classes.forEach((name) => {
+    ctx.beginPath();
+    ctx.strokeStyle = colors[name];
+    ctx.lineWidth = 2;
+    roc[name].fpr.forEach((fpr, index) => {
+      const x = pad.l + fpr * plotW;
+      const y = pad.t + (1 - roc[name].tpr[index]) * plotH;
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+  ctx.font = "12px Source Sans 3, sans-serif";
+  bundle().classes.forEach((name, index) => {
+    ctx.fillStyle = colors[name];
+    ctx.fillText(name + " " + roc[name].auc.toFixed(2), pad.l + index * 100, height - 8);
+  });
+}
+
+function drawHourBars() {
+  const canvas = document.getElementById("hour-chart");
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth || 520;
+  const height = canvas.clientHeight || 240;
+  canvas.width = width * devicePixelRatio;
+  canvas.height = height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = "#07111c";
+  ctx.fillRect(0, 0, width, height);
+  const rows = bundle().primary.accuracy_by_hour;
+  const pad = { l: 36, r: 10, t: 10, b: 28 };
+  const gap = 8;
+  const barW = (width - pad.l - pad.r - gap * rows.length) / rows.length;
+  rows.forEach((row, index) => {
+    const h = row.accuracy * (height - pad.t - pad.b);
+    const x = pad.l + index * (barW + gap);
+    const y = height - pad.b - h;
+    ctx.fillStyle = row.borderline ? "#f0b429" : "#1ed4b3";
+    ctx.fillRect(x, y, barW, h);
+    ctx.fillStyle = "#9bb3c9";
+    ctx.font = "12px Source Sans 3, sans-serif";
+    ctx.fillText(String(row.time_h) + "h", x, height - 8);
+    ctx.fillText(Math.round(row.accuracy * 100) + "%", x, y - 4);
+  });
+}
+
+function render() {
+  renderChrome();
+  if (state.tab === "live") {
+    renderSteps();
+    renderSelectors();
+    const row = current();
+    renderStep(row);
+    renderSensors(row);
+    renderPrediction(row);
+    if (state.step !== 6) {
+      document.getElementById("fi-readout").innerHTML = row
+        ? `<div style="font-size:28px;font-weight:700">${Number(row.freshness_index).toFixed(1)} · ${esc(row.freshness_class)}</div><div class="muted">Simulated sheet value for this row. Open step 6 to type a different pH, Brix or sensory score.</div>`
+        : "";
+    }
+    drawSession();
+  } else if (state.tab === "data") {
+    renderData();
+  } else {
+    renderMl();
+  }
+}
+
+function bootDataFilters() {
+  fillSelect(document.getElementById("data-substrate"), [
+    { value: "coconut_water", label: "Coconut water" },
+    { value: "sugarcane_juice", label: "Sugarcane juice" }
+  ], state.substrate);
+  fillSelect(document.getElementById("data-class"),
+    [{ value: "all", label: "All classes" }].concat(bundle().classes.map((name) => ({ value: name, label: name }))),
+    state.filterClass);
+  fillSelect(document.getElementById("data-hour"),
+    [{ value: "all", label: "All hours" }].concat([0, 2, 4, 6, 8, 24].map((hour) => ({ value: hour, label: "T" + hour }))),
+    state.filterHour);
+}
+
+function boot() {
+  if (!bundle() || !bundle().rows) {
+    document.getElementById("banner").textContent =
+      "The result bundle did not load. Serve this repository from its root (python3 -m http.server) or open it on GitHub Pages. bundle.js has to sit next to this page.";
+    return;
+  }
+  state.batch = batches()[0];
+  const requested = new URLSearchParams(location.search).get("tab");
+  if (requested === "data" || requested === "ml" || requested === "live") {
+    state.tab = requested;
+  }
+  bootDataFilters();
+  render();
+}
+
+document.querySelector(".tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  state.tab = button.id.replace("tab-", "");
+  render();
+});
+
+document.getElementById("panel-live").addEventListener("click", (event) => {
+  const step = event.target.closest("[data-step]");
+  if (step) {
+    state.playToken++;
+    state.step = Number(step.dataset.step);
+    render();
+    return;
+  }
+  if (event.target.id === "play") {
+    play();
+    return;
+  }
+  if (event.target.id === "stop") {
+    state.playToken++;
+    return;
+  }
+  if (event.target.id === "wait-30") startWait(30);
+  if (event.target.id === "wait-60") startWait(60);
+  if (event.target.id === "wait-180") startWait(180);
+});
+
+document.getElementById("panel-live").addEventListener("change", (event) => {
+  const id = event.target.id;
+  if (id === "substrate") {
+    state.substrate = event.target.value;
+    state.batch = batches()[0];
+    document.getElementById("data-substrate").value = state.substrate;
+  } else if (id === "batch") state.batch = event.target.value;
+  else if (id === "replicate") state.replicate = Number(event.target.value);
+  else if (id === "hour") state.hour = Number(event.target.value);
+  else return;
+  state.playToken++;
+  render();
+});
+
+document.getElementById("panel-live").addEventListener("input", (event) => {
+  if (event.target.id && event.target.id.startsWith("gt-")) updateGroundTruth();
+});
+
+document.getElementById("panel-data").addEventListener("change", (event) => {
+  if (event.target.id === "data-substrate") {
+    state.substrate = event.target.value;
+    state.batch = batches()[0];
+  }
+  if (event.target.id === "data-class") state.filterClass = event.target.value;
+  if (event.target.id === "data-hour") state.filterHour = event.target.value;
+  renderData();
+});
+
+document.getElementById("data-search").addEventListener("input", (event) => {
+  state.search = event.target.value.trim();
+  renderData();
+});
+
+document.getElementById("data-body").addEventListener("click", (event) => {
+  const tr = event.target.closest("tr");
+  if (!tr) return;
+  const row = document.getElementById("data-body")._subset[Number(tr.dataset.i)];
+  state.substrate = row.substrate;
+  state.batch = row.batch_id;
+  state.replicate = Number(row.replicate);
+  state.hour = Number(row.time_h);
+  state.tab = "live";
+  state.step = 4;
+  render();
+});
+
+document.getElementById("panel-ml").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-model]");
+  if (!button) return;
+  state.model = button.dataset.model;
+  renderMl();
+});
+
+function startWait(seconds) {
+  if (state.waitHandle) clearInterval(state.waitHandle);
+  let left = seconds;
+  const readout = document.getElementById("wait-readout");
+  const tick = () => {
+    if (!readout) { clearInterval(state.waitHandle); return; }
+    const min = String(Math.floor(left / 60)).padStart(2, "0");
+    const sec = String(left % 60).padStart(2, "0");
+    readout.textContent = left === 0 ? "Wait finished. Move the board, then take the next reading." : min + ":" + sec;
+    if (left === 0) clearInterval(state.waitHandle);
+    left -= 1;
+  };
+  tick();
+  state.waitHandle = setInterval(tick, 1000);
+}
+
+async function play() {
+  const token = ++state.playToken;
+  for (const hour of [0, 2, 4, 6, 8, 24]) {
+    if (token !== state.playToken) return;
+    state.hour = hour;
+    state.step = 4;
+    render();
+    await new Promise((resolve) => setTimeout(resolve, 1400));
+    if (token !== state.playToken) return;
+    state.step = 5;
+    render();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+  }
+  if (token !== state.playToken) return;
+  state.step = 6;
+  render();
+}
+
+window.addEventListener("resize", () => {
+  if (!bundle()) return;
+  if (state.tab === "live") drawSession();
+  if (state.tab === "data") drawScatter(filteredData());
+  if (state.tab === "ml") { drawRoc(); drawHourBars(); }
+});
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Copy firmware/enose_esp32/secrets.h.example to secrets.h and fill it in.
+# The real header holds Wi-Fi passwords and service URLs.
+firmware/enose_esp32/secrets.h
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
